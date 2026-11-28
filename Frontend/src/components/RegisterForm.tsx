@@ -1,0 +1,126 @@
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
+import {apiPost, getErrorMessage} from "../services/api"
+import IconInput from "./FormInput";
+
+interface RegisterPayload{
+    userName: string;
+    email: string;
+    password: string;
+}
+
+export default function RegisterForm()
+{
+    const navigate = useNavigate();
+    const [email, setEmail] = useState("");
+    const [userName, setUserName] = useState("");
+    const [password, setPassword] = useState("");
+    const [repeatPassword, setRepeatPassword] = useState("");
+    const [message, setMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setMessage("");
+
+        if(password !== repeatPassword){
+            setMessage("Hasła są różne")
+            return;
+        }
+        setIsSubmitting(true);
+        try{
+            await apiPost<RegisterPayload>("/Auth/register", {
+                userName, email, password
+            });
+        }
+        catch(error)
+        {
+            setMessage(getErrorMessage(error));
+        }
+        finally
+        {
+            setIsSubmitting(false);
+        }
+
+    }
+
+
+
+    return(
+        
+        <div>
+            <form onSubmit={handleSubmit} className="flex w-full flex-col gap-6 ">
+                
+                <IconInput
+                    id = "email"
+                    label = "Email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    placeholder="Enter e-mail"
+                    wrapperClassName="w-full"
+                />
+
+                <IconInput
+                    id = "nickname"
+                    label = "Nickname"
+                    type="text"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    required
+                    minLength={3}
+                    placeholder="Enter username"
+                    wrapperClassName="w-full"
+                />
+
+                <IconInput
+                    id = "password"
+                    label = "Password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={8}
+                    placeholder="Enter password"
+                    wrapperClassName="w-full"
+                />
+
+                <IconInput
+                    id = "repeatPassword"
+                    label = "Repeat Password"
+                    type="password"
+                    value={repeatPassword}
+                    onChange={(e) => setRepeatPassword(e.target.value)}
+                    required
+                    minLength={8}
+                    placeholder="Repeat password"
+                    wrapperClassName="w-full"
+                />
+
+                {message && (
+                    <p role="alert" className="mx-auto w-full sm:w-3/4 text-left text-sm font-bold text-rose-300">
+                        {message.split("\n").map((line, index, arr) => (
+                            <span key={index}>
+                                {line}
+                                {index < arr.length - 1 && <br/> }
+                            </span>
+                        ))}
+                    </p>
+                )}
+
+                <div className="mx-auto mt-4 w-3/4 flex justify-end mt-10 border-t border-white/15">
+                    <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className=" mt-10 w-3/4 rounded-xl bg-button px-4 py-2 hover:bg-button-hover border border-white/20 font-bold">
+                        {isSubmitting? "Registering..." : "Register"}
+                    </button>
+                </div>
+                
+            </form>
+            
+         </div>       
+           
+    );
+}

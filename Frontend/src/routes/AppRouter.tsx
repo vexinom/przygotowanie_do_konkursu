@@ -2,8 +2,10 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import HomePage from "../pages/HomePage.tsx";
 import LoginPage from "../pages/LoginPage.tsx";
 import ScrollPage from "../pages/ScrollPage.tsx";
+import RegisterPage from "../pages/RegisterPage.tsx";
 import DefaultLayout from "../layouts/DefaultLayout.tsx";
 import LoginLayout from "../layouts/LoginLayout.tsx";
+import RegisterLayout from "../layouts/RegisterLayout.tsx";
 
 export default function AppRouter() {
     return (
@@ -11,6 +13,10 @@ export default function AppRouter() {
             <Routes>
                 <Route element={<LoginLayout />}>
                     <Route path="login" element={<LoginPage/>} />
+                </Route>
+
+                <Route element={<RegisterLayout />}>
+                    <Route path="register" element={<RegisterPage/>} />
                 </Route>
 
                 <Route element={<DefaultLayout />}>
