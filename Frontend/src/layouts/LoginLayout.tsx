@@ -2,7 +2,6 @@ import { Outlet, useNavigate } from "react-router";
 import avatarImg from "../assets/avatar_icon.png";
 import treeImg from "../assets/tree.png";
 import logoImg from "../assets/logo.png";
-import LoginForm from "../components/LoginForm";
 
 export default function LoginLayout()
 {
@@ -28,18 +27,8 @@ export default function LoginLayout()
                                     />
                                 </div>
 
-                                <div className="mx-auto my-8 w-full sm:w-3/4">
-                                    <h1 className="text-center text-xl font-bold ">
-                                        Witaj ponownie na MathScroll
-                                    </h1>
-                                    <p className="text-center">
-                                       Jakiś losowy opis idk
-                                    </p>
-                                    
-                                    
-                                </div>
+                                
 
-                                <LoginForm/>
                                 <Outlet/>
 
 

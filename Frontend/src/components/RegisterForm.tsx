@@ -98,16 +98,24 @@ export default function RegisterForm()
                     wrapperClassName="w-full"
                 />
 
-                {message && (
-                    <p role="alert" className="mx-auto w-full sm:w-3/4 text-left text-sm font-bold text-rose-300">
-                        {message.split("\n").map((line, index, arr) => (
+                <p
+                    role="alert"
+                    aria-live="polite"
+                    className={`mx-auto min-h-10 w-full sm:w-3/4 text-left text-sm font-bold text-rose-300 transition-opacity ${
+                        message? "opacity-100" : "opacity-0" }`}
+                >
+                {message
+                    ?message.split("\n").map((line, index, arr) => (
                             <span key={index}>
                                 {line}
                                 {index < arr.length - 1 && <br/> }
                             </span>
-                        ))}
-                    </p>
-                )}
+                        ))
+                    : ""}
+                    
+
+                </p>
+                
 
                 <div className="mx-auto mt-4 w-3/4 flex justify-end mt-10 border-t border-white/15">
                     <button

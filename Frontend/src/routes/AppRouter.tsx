@@ -6,6 +6,7 @@ import RegisterPage from "../pages/RegisterPage.tsx";
 import DefaultLayout from "../layouts/DefaultLayout.tsx";
 import LoginLayout from "../layouts/LoginLayout.tsx";
 import RegisterLayout from "../layouts/RegisterLayout.tsx";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage.tsx"
 
 export default function AppRouter() {
     return (
@@ -13,6 +14,7 @@ export default function AppRouter() {
             <Routes>
                 <Route element={<LoginLayout />}>
                     <Route path="login" element={<LoginPage/>} />
+                    <Route path="forgot-password" element={<ForgotPasswordPage/>} />
                 </Route>
 
                 <Route element={<RegisterLayout />}>

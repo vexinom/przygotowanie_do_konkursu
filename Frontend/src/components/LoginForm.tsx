@@ -53,89 +53,103 @@ export default function LoginForm()
     }
 
     return (
-        
-        <form onSubmit={handleSubmit} className=" flex flex-col gap-4 ">
+        <div>
 
-            <IconInput
-                id = "email"
-                label = "Email"
-                iconName="icon-user"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="Enter e-mail"
-            />
+            <div className="mx-auto my-8 w-full sm:w-3/4">
+                <h1 className="text-center text-xl font-bold ">
+                    Witaj ponownie na MathScroll
+                </h1>
+                <p className="text-center">
+                    Jakiś losowy opis idk
+                </p>
+                
+                
+            </div>
 
-            <IconInput
-                id="password"
-                label="password"
-                iconName="icon-lock"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                placeholder="Enter password"
-            />
+            <form onSubmit={handleSubmit} className=" flex flex-col gap-4 ">
 
-            
-
-            <div className="mx-auto mt-7 flex w-11/12 sm:w-3/4 gap-2.5">
-                <input
-                    id="remember"
-                    name="remember"
-                    type="checkbox"
-                    className="h-5 w-5 cursor-pointer rounded-md bg-[#9b9b9b]"
+                <IconInput
+                    id = "email"
+                    label = "Email"
+                    iconName="icon-user"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    placeholder="Enter e-mail"
                 />
-                <label
-                    htmlFor="remember"
-                    className="text-sm font-semibold text-gray-300"
+
+                <IconInput
+                    id="password"
+                    label="password"
+                    iconName="icon-lock"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    placeholder="Enter password"
+                />
+
+                
+
+                <div className="mx-auto mt-7 flex w-11/12 sm:w-3/4 gap-2.5">
+                    <input
+                        id="remember"
+                        name="remember"
+                        type="checkbox"
+                        className="h-5 w-5 cursor-pointer rounded-md bg-[#9b9b9b]"
+                    />
+                    <label
+                        htmlFor="remember"
+                        className="text-sm font-semibold text-gray-300"
+                    >
+                        Remember me
+                    </label>
+            
+                </div>
+
+                <p
+                    role="alert"
+                    aria-live="polite"
+                    className={`mx-auto w-11/12 min-h-5 sm:w-3/4 text-sm font-bold text-rose-300 transition-opacity ${
+                        message ? "opacity-100" : "opacity-0"
+                    }`}
                 >
-                    Remember me
-                </label>
-        
-            </div>
+                    {message || " "}
+                </p>
 
-            <p
-                role="alert"
-                aria-live="polite"
-                className={`mx-auto w-11/12 min-h-5 sm:w-3/4 text-sm font-bold text-rose-300 transition-opacity ${
-                    message ? "opacity-100" : "opacity-0"
-                }`}
-            >
-                {message || " "}
-            </p>
-
-            <div className="mx-auto w-11/12 flex flex-col items-start text-left font-bold text-gray-300 sm:w-3/4">
+                <div className="mx-auto w-11/12 flex flex-col items-start text-left font-bold text-gray-300 sm:w-3/4">
+                    <Link
+                        to="/forgot-password"
+                        className="hover:underline">
+                        I don't remember password
+                    </Link>
                 
-                <a href="/forgot-password">
-                    I don't remember password
-                </a>
-            
-            </div>
-            
-            <div className="mx-auto flex w-3/4 justify-end">
-                <button
-                    type="submit"
-                    className="mt-10 w-3/5 rounded-xl bg-button px-4 py-2 hover:bg-button-hover border border-white/20 font-bold">
-                        Log in
-                </button>
-            </div>
-
-            <div className="mx-auto mt-4 flex items-center justify-center gap-1.5 p-4 w-11/12 border-t border-white/15 text-center text-sm">
-                <span>Nie masz konta?</span>
-                <Link
-                    to="/register"
-                    className="font-bold text-white underline-offset-4 hover:underline">
-                Zarejestruj się
-                </Link>
+                </div>
                 
-            </div>
+                <div className="mx-auto flex w-3/4 justify-end">
+                    <button
+                        type="submit"
+                        className="mt-10 w-3/5 rounded-xl bg-button px-4 py-2 hover:bg-button-hover border border-white/20 font-bold">
+                            Log in
+                    </button>
+                </div>
 
-            
+                <div className="mx-auto mt-4 flex items-center justify-center gap-1.5 p-4 w-11/12 border-t border-white/15 text-center text-sm">
+                    <span>Nie masz konta?</span>
+                    <Link
+                        to="/register"
+                        className="font-bold text-white underline-offset-4 hover:underline">
+                    Zarejestruj się
+                    </Link>
+                    
+                </div>
 
-            
-        </form>
+                
+
+                
+            </form>
+        </div>
 
         
     );
