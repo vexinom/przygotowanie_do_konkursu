@@ -49,52 +49,52 @@ export default function RegisterForm()
     return(
         
         <div>
-            <form onSubmit={handleSubmit} className="flex w-full flex-col gap-6 ">
+            <form onSubmit={handleSubmit} className="flex w-full flex-col gap-6">
                 
                 <IconInput
                     id = "email"
-                    label = "Email"
+                    label = "E-mail"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="Enter e-mail"
+                    placeholder="Wprowadż e-mail"
                     wrapperClassName="w-full"
                 />
 
                 <IconInput
                     id = "nickname"
-                    label = "Nickname"
+                    label = "Nick użytkownika"
                     type="text"
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
                     required
                     minLength={3}
-                    placeholder="Enter username"
+                    placeholder="Wprowadź nick"
                     wrapperClassName="w-full"
                 />
 
                 <IconInput
                     id = "password"
-                    label = "Password"
+                    label = "Hasło"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     minLength={8}
-                    placeholder="Enter password"
+                    placeholder="Wprowadź hasło"
                     wrapperClassName="w-full"
                 />
 
                 <IconInput
                     id = "repeatPassword"
-                    label = "Repeat Password"
+                    label = "Powtórz hasło"
                     type="password"
                     value={repeatPassword}
                     onChange={(e) => setRepeatPassword(e.target.value)}
                     required
                     minLength={8}
-                    placeholder="Repeat password"
+                    placeholder="Powtórz hasło"
                     wrapperClassName="w-full"
                 />
 
@@ -122,7 +122,7 @@ export default function RegisterForm()
                         type="submit"
                         disabled={isSubmitting}
                         className=" mt-10 w-3/4 rounded-xl bg-button px-4 py-2 hover:bg-button-hover border border-white/20 font-bold">
-                        {isSubmitting? "Registering..." : "Register"}
+                        {isSubmitting? "Rejestrowanie..." : "Zarejestruj"}
                     </button>
                 </div>
                 

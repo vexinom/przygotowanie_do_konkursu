@@ -70,24 +70,24 @@ export default function LoginForm()
 
                 <IconInput
                     id = "email"
-                    label = "Email"
+                    label = "E-mail"
                     iconName="icon-user"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="Enter e-mail"
+                    placeholder="Wprowadż e-mail"
                 />
 
                 <IconInput
                     id="password"
-                    label="password"
+                    label="Hasło"
                     iconName="icon-lock"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    placeholder="Enter password"
+                    placeholder="Wprowadź hasło"
                 />
 
                 
@@ -103,7 +103,7 @@ export default function LoginForm()
                         htmlFor="remember"
                         className="text-sm font-semibold text-gray-300"
                     >
-                        Remember me
+                        Zapamiętaj mnie
                     </label>
             
                 </div>
@@ -122,7 +122,7 @@ export default function LoginForm()
                     <Link
                         to="/forgot-password"
                         className="hover:underline">
-                        I don't remember password
+                        Nie pamiętam hasła
                     </Link>
                 
                 </div>
@@ -131,7 +131,7 @@ export default function LoginForm()
                     <button
                         type="submit"
                         className="mt-10 w-3/5 rounded-xl bg-button px-4 py-2 hover:bg-button-hover border border-white/20 font-bold">
-                            Log in
+                            Zaloguj
                     </button>
                 </div>
 

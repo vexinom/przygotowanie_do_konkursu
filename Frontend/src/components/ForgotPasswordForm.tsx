@@ -56,12 +56,12 @@ export default function ForgotPasswordForm()
             <form onSubmit={handleSubmit} className=" flex flex-col gap-4 ">
                 <IconInput
                     id = "email"
-                    label = "Email"
+                    label = "E-mail"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="Enter e-mail"
+                    placeholder="Wprowadż e-mail"
                 />
 
                 <p role="alert"
