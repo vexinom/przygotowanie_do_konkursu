@@ -1,11 +1,9 @@
-import { Outlet, useNavigate } from "react-router";
-import avatarImg from "../assets/avatar_icon.png";
+import { Outlet } from "react-router";
 import treeImg from "../assets/tree.png";
 import logoImg from "../assets/logo.png";
 
-export default function LoginLayout()
+export default function AuthLayout()
 {
-    const navigate = useNavigate();
     return(
         <div className="flex min-h-dvh w-full p-0 py-4 sm:p-4 text-white">
 
@@ -19,22 +17,7 @@ export default function LoginLayout()
                             
                             <div className="relative w-full sm:w-3/4 mt-14 py-8 flex-col rounded-2xl bg-white/10 border border-white/10">
                             
-                                <div className="absolute -top-12 left-1/2 h-24 w-24 -translate-x-1/2 overflow-hidden rounded-full border border-white/40 bg-[#2b2727]">
-                                    <img
-                                        src={avatarImg}
-                                        alt=""
-                                        className="h-full w-full object-cover"
-                                    />
-                                </div>
-
-                                
-
                                 <Outlet/>
-
-
-                            
-
-                            
 
                             </div>
 

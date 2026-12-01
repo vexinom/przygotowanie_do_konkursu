@@ -1,55 +1,33 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useNavigate, Link } from "react-router";
-import {apiPost, getErrorMessage} from "../services/api"
-import {config} from "../config"
+import { getErrorMessage } from "../services/api"
+import { config } from "../config"
 import IconInput from "./FormInput";
+import { useAuth } from "../hooks/useAuth";
 
 
 export default function LoginForm()
 {
-    const navigate = useNavigate();
+
+    const navigate = useNavigate()
+    const { login } = useAuth()
     const[email, setEmail] = useState("");
     const[password, setPassword] = useState("");
     const[message, setMessage] = useState("");
-    const[isLoggedIn, setIsLoggedIn] = useState(false);
 
-    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
         setMessage("");
 
         try{
             console.log("config.API_URL:", config.API_URL);
-            await apiPost<{email: string, password: string}>(
-                "/Auth/login",
-                {email, password}
-            );
-            setIsLoggedIn(true);
+            await login(email, password)
+            navigate("/", { replace: true });
         }
         catch (error){
             setMessage(getErrorMessage(error));
         }
-    }
-
-    if(isLoggedIn)
-    {
-        return(
-            <div className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-2xl bg-main-bg p-6 text-white">
-                <h1 className="text-2xl font-bold">Testowa strona po zalogowaniu</h1>
-                <p>Zalogowano jako: {email}</p>
-                <button
-                    type="button"
-                    onClick={() => {
-                        setIsLoggedIn(false);
-                        setPassword("");
-                        setMessage("");
-                    }}
-                    className="rounded-xl bg-button px-4 py-2 font-bold border border-white/20"
-                >
-                    Wróć do logowania
-                </button>
-            </div>
-        );
     }
 
     return (
@@ -144,10 +122,6 @@ export default function LoginForm()
                     </Link>
                     
                 </div>
-
-                
-
-                
             </form>
         </div>
 
