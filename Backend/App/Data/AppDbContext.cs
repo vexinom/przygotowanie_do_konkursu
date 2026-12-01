@@ -13,4 +13,5 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
     public DbSet<Answer> Answers { get; set; } = default!;
     public DbSet<Contest> Contests { get; set; } = default!;
     public DbSet<HistoryEntry> History { get; set; } = default!;
+    public DbSet<RoleRequest> Requests { get; set; } = default!;
 }
