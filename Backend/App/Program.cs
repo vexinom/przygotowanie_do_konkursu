@@ -13,7 +13,7 @@ using Backend.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 
-//pobranie connectionStringa z dotnet User Secrets 
+//pobranie connectionStringa z dotnet User Secrets
 string connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
     throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
@@ -26,9 +26,9 @@ builder.Services.AddScoped<IProblemService, ProblemService>();
 builder.Services.AddScoped<IUserProgressService, UserProgressService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddExceptionHandler<AccessExceptionHandler>();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<ISolvingService, SolvingService>();
-builder.Services.AddScoped<IProblemSelector, RandomProblemSelector>(); 
+builder.Services.AddScoped<IProblemSelector, RandomProblemSelector>();
 
 builder.Services.AddProblemDetails(); //do struktury zwracanych błędów https
 builder.Services.AddOpenApi();
@@ -82,7 +82,7 @@ builder.Services
     });
 
 // ustawienia bezpieczeńśtwa tokenów
-builder.Services.Configure<DataProtectionTokenProviderOptions>( 
+builder.Services.Configure<DataProtectionTokenProviderOptions>(
     options =>
     {
         options.TokenLifespan = TimeSpan.FromHours(1); //czas ważności tokenu do resetu hasła

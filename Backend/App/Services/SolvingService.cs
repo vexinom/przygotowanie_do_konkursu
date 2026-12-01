@@ -44,6 +44,26 @@ public class SolvingService : ISolvingService
             .FirstOrDefaultAsync();
     }
 
+    public async Task<ProblemToSolveDto?> GetNextProblemInContest(ClaimsPrincipal principal, Guid contestId)
+    {
+        var userId = principal.GetUserId();
+
+        return await _context.Problems
+            .Where(p => p.ContestId == contestId && !p.IsDeleted)
+            .OrderBy(p => EF.Functions.Random())
+            .Select(p => new ProblemToSolveDto
+            {
+                Id = p.Id,
+                Content = p.Content,
+
+                Answers = p.Answers
+                    .Where(a => !a.IsDeleted)
+                    .Select(a => new AnswerOptionDto { Id = a.Id, Content = a.Content })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
+    }
+
     public async Task<AnswerResultDto> SubmitAnswer(ClaimsPrincipal principal, SubmitAnswerDto dto)
     {
         var userId = principal.GetUserId();
