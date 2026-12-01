@@ -173,7 +173,7 @@ public static class DataSeeder
                 ("Stos", false), ("Kolejka", true), ("Drzewo BST", false), ("Zbiór", false)),
 
             NewProblem(cs, "Jaka jest złożoność wyszukiwania binarnego w posortowanej tablicy?",
-                ("O(n)", false), ("O(n log n)", false), ("O(log n)", true), ("O(1)", false))
+                ("O(n)", false), ("O(n log n)", false), ("O(log n)", true), ("O(1)", false)),
 
             NewProblem(cs, "Który z formatów zapisu dźwięku jest bezstratny:",
                 ("MP3", false), ("OGG", false), ("WAV", true), ("ZIP", false)),
@@ -221,7 +221,7 @@ public static class DataSeeder
                 ("około dziesięciu", true), ("około miliona", false), ("żadnej", false), ("około tysiąca", false)),
 
             NewProblem(cs, "Rozważmy funkcję int f(int x) { return x * x; }. Wywołanie f(f(x)) oblicza:",
-                ("x^2", false), ("x", false), ("x^3", false), ("x^4", true)),
+                ("x^2", false), ("x", false), ("x^3", false), ("x^4", true))
         );
 
         await context.SaveChangesAsync();
