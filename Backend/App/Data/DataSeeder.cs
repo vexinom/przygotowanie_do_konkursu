@@ -175,7 +175,53 @@ public static class DataSeeder
             NewProblem(cs, "Jaka jest złożoność wyszukiwania binarnego w posortowanej tablicy?",
                 ("O(n)", false), ("O(n log n)", false), ("O(log n)", true), ("O(1)", false))
 
+            NewProblem(cs, "Który z formatów zapisu dźwięku jest bezstratny:",
+                ("MP3", false), ("OGG", false), ("WAV", true), ("ZIP", false)),
+
+            NewProblem(cs, "Protokół HTTPS oznacza:",
+                ("szyfrowane połączenie", true), ("zwiększoną szybkość transferu danych", false), ("optymalizację przesyłu danych dla przeglądarki CHROME", false), ("stronę napisaną w HTML-u w wersji 5", false)),
+
+            NewProblem(cs, "Programem do obróbki plików z grafiką rastrową jest:",
+                ("Excel", false), ("InkScape", false), ("Audacity", false), ("GIMP", true)),
             
+            NewProblem(cs, "Kolega z innego miasta podał Ci adres swojego nowego serwera z grą: 192.168.13.127. Połączenie z serwerem nie działa. Przyczyną problemów z połączeniem jest:",
+                ("atak hakerski", false), ("kolega podał adres dostępny tylko w sieci lokalnej", true), ("zbyt stara wersja gry", false), ("gra jest z wyższej kategorii wiekowej", false)),
+
+            NewProblem(cs, "Który z adresów internetowych jest niepoprawny:",
+                ("158.75.1.58.75", true), ("www.kuratorium.bydgoszcz.pl", false), ("158.75.158.75", false), ("google.pl", false)),
+
+            NewProblem(cs, "Liczba 10010011(2) to w zapisie dziesiętnym:",
+                ("148(10)", false), ("145(10)", false), ("147(10)", true), ("150(10)", false)),
+
+            NewProblem(cs, "Przez port HDMI można przesyłać:",
+                ("wyłącznie sygnał dźwiękowy", false), ("wyłącznie obraz", false), ("dane pomiędzy serwerami WWW", false), ("dźwięk i obraz", true)),
+
+            NewProblem(cs, "Oblicz wynik działania 111101(2) - 100101(2) w systemie dziesiętnym:",
+                ("25(10)", false), ("26(10)", false), ("24(10)", true), ("23(10)", false)),
+
+            NewProblem(cs, "Które złącze komputera przeznaczone jest do podłączenia monitora?",
+                ("e-SATA", false), ("HDMI", true), ("UBS", false), ("RJ-45", false)),
+
+            NewProblem(cs, "Który z plików o podanej wielkości zajmuje najwięcej miejsca na dysku?",
+                ("190 B", false), ("160 MB", false), ("3 GB", true), ("25 kB", false)),
+
+            NewProblem(cs, "Co oznacza symbol # w kodzie Pythona?",
+                ("to początek liczby", false), ("to komentarz", true), ("to zmienna", false), ("to stała", false)),
+
+            NewProblem(cs, "Jaki jest rozmiar danych typu int?",
+                ("2 bajty", false), ("4 bajty", true), ("8 bajtów", false), ("1 bajt", false)),
+
+            NewProblem(cs, "Jak definiuje się klasę abstrakcyjną w C++?",
+                ("poprzez słowo kluczowe abstract przed nazwą klasy", false), ("poprzez posiadanie co najmniej jednej czysto wirtualnej metody (= 0)", true), ("poprzez dziedziczenie po klasie struct", false), ("poprzez deklarację wszystkich pól jako private", false)),
+
+            NewProblem(cs, "Która z poniższych instrukcji pozwala wczytać liczbę wprowadzoną z klawiatury i zapisać ją w zmiennej x typu int?",
+                ("input x;", false), ("cin >> x;", true), ("get_integer(&x);", false), ("read(x);", false)),
+
+            NewProblem(cs, "Ile najwięcej tablic zmiennych typu long long int rozmiaru 1000 x 1000 można umieścić w programie, aby jego zużycie pamięci nie przekroczyło 100 MB?",
+                ("około dziesięciu", true), ("około miliona", false), ("żadnej", false), ("około tysiąca", false)),
+
+            NewProblem(cs, "Rozważmy funkcję int f(int x) { return x * x; }. Wywołanie f(f(x)) oblicza:",
+                ("x^2", false), ("x", false), ("x^3", false), ("x^4", true)),
         );
 
         await context.SaveChangesAsync();
