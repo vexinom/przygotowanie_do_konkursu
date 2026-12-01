@@ -75,4 +75,24 @@ public class AdminController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpPut("role-requests/{requestId:guid}")]
+    public async Task<IActionResult> ProcessRoleRequest(
+        Guid requestId,
+        [FromBody] ProcessRoleRequestDto request)
+    {
+        var result = await _adminService.ProcessRoleRequestAsync(
+            requestId,
+            request.Accept);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(new
+            {
+                Errors = result.Errors.Select(e => e.Description)
+            });
+        }
+
+        return NoContent();
+    }
 }
