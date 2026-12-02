@@ -40,7 +40,7 @@ export default function UserMenu({ user }: UserMenuProps) {
   async function handleLogout(): Promise<void> {
     setOpen(false);
     await logout();
-    navigate("/login");
+    navigate("/");
   }
 
   const initial: string = user.email.charAt(0).toUpperCase();
@@ -76,7 +76,9 @@ export default function UserMenu({ user }: UserMenuProps) {
 
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-white/15 bg-side-nav p-4 shadow-lg">
-          <div className="flex items-center gap-3">
+          <div 
+            className="flex items-center gap-3 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl cursor-pointer"
+            onClick={() => navigate("/me")}>
             <span
               aria-hidden="true"
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-button text-lg font-bold"
