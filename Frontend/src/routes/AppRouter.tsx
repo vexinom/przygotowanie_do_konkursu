@@ -16,6 +16,7 @@ import InformationLayout from "../layouts/InformationLayout.tsx";
 import ConfirmEmailPage from "../pages/ConfirmEmailPage.tsx";
 import AboutPage from "../pages/AboutPage.tsx";
 import MePage from "../pages/MePage.tsx";
+import ScrollContestPage from "../pages/ScrollContestPage.tsx";
 
 export default function AppRouter() {
     return (
@@ -38,6 +39,7 @@ export default function AppRouter() {
                     <Route index element={<HomePage />}></Route>
                     <Route path="about" element={<AboutPage />}></Route>
                     <Route path="contests" element={<ContestsPage />}></Route>
+                    <Route path="contests/:id" element={<ScrollContestPage />}></Route>
                     <Route path="me" element={<MePage />}></Route>
                 </Route>
             </Routes>

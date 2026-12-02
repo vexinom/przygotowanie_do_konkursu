@@ -2,8 +2,10 @@ import { useContest } from "../hooks/useContest";
 import { ContestCard } from "./ContestCard";
 import logo from "../assets/logo.png"
 import "./ContestScroll.css"
+import { useNavigate } from "react-router";
 
 export function ContestList() {
+  const navigate = useNavigate()
   const query = useContest()
 
   return (
@@ -14,7 +16,7 @@ export function ContestList() {
             key={contest.id}
             contest={contest}
             image={logo}
-            onClick={() => console.log(contest.id)}
+            onClick={() => navigate(contest.id)}
           />
         ))}
       </div>
