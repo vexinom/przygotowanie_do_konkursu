@@ -1,21 +1,46 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import HomePage from "../pages/HomePage.tsx";
-import LoginPage from "../pages/LoginPage.tsx";
-import ScrollPage from "../pages/ScrollPage.tsx";
+
 import DefaultLayout from "../layouts/DefaultLayout.tsx";
-import LoginLayout from "../layouts/LoginLayout.tsx";
+import HomePage from "../pages/HomePage.tsx";
+import ContestsPage from "../pages/ContestsPage.tsx";
+
+import AuthLayout from "../layouts/AuthLayout.tsx";
+import LoginPage from "../pages/LoginPage.tsx";
+import RegisterPage from "../pages/RegisterPage.tsx";
+
+
+import ForgotPasswordPage from "../pages/ForgotPasswordPage.tsx"
+import ResetPasswordPage from "../pages/ResetPasswordPage.tsx"
+
+import InformationLayout from "../layouts/InformationLayout.tsx";
+import ConfirmEmailPage from "../pages/ConfirmEmailPage.tsx";
+import AboutPage from "../pages/AboutPage.tsx";
+import MePage from "../pages/MePage.tsx";
+import ScrollContestPage from "../pages/ScrollContestPage.tsx";
 
 export default function AppRouter() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route element={<LoginLayout />}>
+                {/* AUTHORIZATION */}
+                <Route element={<AuthLayout />}>
                     <Route path="login" element={<LoginPage/>} />
+                    <Route path="register" element={<RegisterPage/>} />
+                    <Route path="forgot-password" element={<ForgotPasswordPage/>} />
+                    <Route path="reset-password" element={<ResetPasswordPage/>}/>
                 </Route>
 
+                <Route element={<InformationLayout />}>
+                    <Route path="confirm-email" element={<ConfirmEmailPage/>}/>
+                </Route>
+
+                {/* MAIN APPLICATION */}
                 <Route element={<DefaultLayout />}>
                     <Route index element={<HomePage />}></Route>
-                    <Route path="scroll" element={<ScrollPage />}></Route>
+                    <Route path="about" element={<AboutPage />}></Route>
+                    <Route path="contests" element={<ContestsPage />}></Route>
+                    <Route path="contests/:id" element={<ScrollContestPage />}></Route>
+                    <Route path="me" element={<MePage />}></Route>
                 </Route>
             </Routes>
         </BrowserRouter>

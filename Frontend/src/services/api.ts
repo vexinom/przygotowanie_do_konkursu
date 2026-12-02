@@ -1,4 +1,5 @@
 import { config } from "../config.ts"
+import {formatIdentityError} from "./identityRegisterErrors.ts"
 
 // ==================================
 //          Error Handling
@@ -12,6 +13,17 @@ async function getResponseErrorMessage(response: Response): Promise<string> {
             if (data == null) {
                 return response.statusText
             }
+            if (Array.isArray(data))
+            {
+                const messages = data
+                    .map((item) => formatIdentityError(item))
+                    .filter(Boolean);
+                if(messages.length > 0)
+                {
+                    return messages.join("\n")
+                }
+            }
+
             return data?.title || data?.message || data?.error || JSON.stringify(data)
         } catch {
             return response.statusText
@@ -48,7 +60,7 @@ async function handleResponse(response: Response): Promise<Response> {
     const message = await getResponseErrorMessage(response)
 
     if (response.status === 400) {
-        throw new Error(`Bad Request: ${message}`)
+        throw new Error(`${message}`)
     }
 
     if (response.status === 401 || response.status === 403) {

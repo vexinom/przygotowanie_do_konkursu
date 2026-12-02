@@ -1,9 +1,49 @@
-export default function HomePage() {
-    return (
-        <>
-            <h1> Welcom to homepage! </h1>
+interface Highlight {
+  title: string;
+  description: string;
+}
 
-            <h1> Moim zdaniem to nie ma tak, że dobrze albo że nie dobrze. Gdybym miał powiedzieć, co cenię w życiu najbardziej, powiedziałbym, że ludzi. Ekhm... Ludzi, którzy podali mi pomocną dłoń, kiedy sobie nie radziłem, kiedy byłem sam. I co ciekawe, to właśnie przypadkowe spotkania wpływają na nasze życie. Chodzi o to, że kiedy wyznaje się pewne wartości, nawet pozornie uniwersalne, bywa, że nie znajduje się zrozumienia, które by tak rzec, które pomaga się nam rozwijać. Ja miałem szczęście, by tak rzec, ponieważ je znalazłem. I dziękuję życiu. Dziękuję mu, życie to śpiew, życie to taniec, życie to miłość. Wielu ludzi pyta mnie o to samo, ale jak ty to robisz?, skąd czerpiesz tę radość? A ja odpowiadam, że to proste, to umiłowanie życia, to właśnie ono sprawia, że dzisiaj na przykład buduję maszyny, a jutro... kto wie, dlaczego by nie, oddam się pracy społecznej i będę ot, choćby sadzić... znaczy... marchew. </h1>
-        </>
-    )
+const HIGHLIGHTS: Highlight[] = [
+  {
+    title: "Przewijaj zadania",
+    description:
+      "Zadania z konkursów matematycznych w jednym strumieniu. Przewijasz, rozwiązujesz i idziesz dalej.",
+  },
+  {
+    title: "Poznaj swoje mocne strony",
+    description:
+      "Statystyki pokazują, co już umiesz, a nad czym warto jeszcze popracować przed konkursem.",
+  },
+  {
+    title: "Zdobywaj nagrody",
+    description:
+      "System gratyfikacji motywuje do nauki, także wtedy, gdy zadanie nie wyjdzie za pierwszym razem.",
+  },
+];
+
+export default function HomePage() {
+  return (
+    <main className="mr-4 mb-4 flex flex-col gap-4 text-white">
+      <section className="rounded-2xl bg-nav px-8 py-12">
+        <h1 className="text-4xl font-semibold">MathScroll</h1>
+        <p className="mt-2 text-2xl text-white/90">
+          Przygotuj się do konkursu matematycznego w swoim tempie.
+        </p>
+        <p className="mt-6 max-w-2xl text-lg font-normal leading-relaxed text-white/70">
+          Konkursy matematyczne wymagają regularnej praktyki, a o motywację bywa trudno. MathScroll zamienia naukę w płynne przewijanie zadań konkursowych: uczeń rozwiązuje kolejne zadania, śledzi swoje postępy i dostaje nagrody za wytrwałość, a nauczyciel widzi, jak radzi sobie cała klasa. Wszystko działa w przeglądarce i na telefonie z Androidem.
+        </p>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        {HIGHLIGHTS.map((item: Highlight) => (
+          <div key={item.title} className="rounded-2xl bg-nav px-6 py-8">
+            <h2 className="text-xl font-semibold">{item.title}</h2>
+            <p className="mt-3 text-base font-normal text-white/70">
+              {item.description}
+            </p>
+          </div>
+        ))}
+      </section>
+    </main>
+  );
 }

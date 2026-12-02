@@ -4,7 +4,7 @@ import Sidebar from "../components/Sidebar";
 
 export default function DefaultLayout() {
     return (
-        <div className = "h-screen flex flex-row overflow-hidden">
+        <div className="flex h-dvh overflow-hidden">
             <Sidebar />
             
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
