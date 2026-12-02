@@ -17,13 +17,16 @@ export default function RegisterForm()
     const [password, setPassword] = useState("");
     const [repeatPassword, setRepeatPassword] = useState("");
     const [message, setMessage] = useState("");
+    const [isError, setIsError] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setMessage("");
+        setIsError(false);
 
         if(password !== repeatPassword){
+            setIsError(true);
             setMessage("Hasła są różne")
             return;
         }
@@ -32,9 +35,15 @@ export default function RegisterForm()
             await apiPost<RegisterPayload>("/Auth/register", {
                 userName, email, password
             });
+            setIsError(false);
+            setMessage("Udało się zarejestrować.");
+            setTimeout(() => {navigate("/login"); }, 1500);
+
+            
         }
         catch(error)
         {
+            setIsError(true);
             setMessage(getErrorMessage(error));
         }
         finally
@@ -98,12 +107,14 @@ export default function RegisterForm()
                     wrapperClassName="w-full"
                 />
 
-                <p
+                 <p
                     role="alert"
                     aria-live="polite"
-                    className={`mx-auto min-h-10 w-full sm:w-3/4 text-left text-sm font-bold text-rose-300 transition-opacity ${
-                        message? "opacity-100" : "opacity-0" }`}
+                    className={`mx-auto min-h-10 w-full sm:w-3/4 text-left text-sm font-bold transition-opacity ${
+                        isError? "text-rose-300" : "text-emerald-300" 
+                        } ${message ? "opacity-100" : "opacity-0"}`}
                 >
+                    
                 {message
                     ?message.split("\n").map((line, index, arr) => (
                             <span key={index}>
