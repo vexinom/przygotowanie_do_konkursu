@@ -17,6 +17,8 @@ import ConfirmEmailPage from "../pages/ConfirmEmailPage.tsx";
 import AboutPage from "../pages/AboutPage.tsx";
 import MePage from "../pages/MePage.tsx";
 import ScrollContestPage from "../pages/ScrollContestPage.tsx";
+import RoleRoute from "./RoleRoute.tsx";
+import AdminLayout from "../layouts/AdminLayout.tsx";
 
 export default function AppRouter() {
     return (
@@ -35,7 +37,10 @@ export default function AppRouter() {
                 </Route>
 
                 {/* MAIN APPLICATION */}
-                <Route element={<DefaultLayout />}>
+                <Route element={<RoleRoute views={{
+                    Admin: <AdminLayout />,
+                    Student: <DefaultLayout />
+                }}/> }> 
                     <Route index element={<HomePage />}></Route>
                     <Route path="about" element={<AboutPage />}></Route>
                     <Route path="contests" element={<ContestsPage />}></Route>

@@ -3,7 +3,7 @@ import { useAuth } from "../hooks/useAuth";
 import UserMenu from "./UserMenu";
 
 
-export default function Navbar() {
+export default function DefaultNavbar() {
   const navigate = useNavigate();
   const { user, isLoading } = useAuth();
   return (
