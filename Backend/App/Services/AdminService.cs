@@ -11,13 +11,7 @@ public class AdminService : IAdminService
     private readonly SignInManager<AppUser> _signInManager;
     private readonly AppDbContext _context;
 
-    private static readonly string[] ValidRoles =
-    {
-        Roles.Admin,
-        Roles.Student,
-        Roles.Teacher,
-        Roles.Banned
-    };
+    private static readonly string[] ValidRoles = Roles.AllRoles;
 
     public AdminService(
         UserManager<AppUser> userManager,

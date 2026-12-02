@@ -18,12 +18,7 @@ public static class DataSeeder
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole<Guid>> roleManager)
     {
-        string[] roles =
-        {
-            Roles.Student,
-            Roles.Teacher,
-            Roles.Admin
-        };
+        string[] roles = Roles.AllRoles;
 
         foreach (var role in roles)
         {
@@ -131,5 +126,5 @@ public static class DataSeeder
     };
 
     private static string FormatErrors(IdentityResult result) =>
-        string.Join(", ", result.Errors.Select(e => e.Description));    
+        string.Join(", ", result.Errors.Select(e => e.Description));
 }
