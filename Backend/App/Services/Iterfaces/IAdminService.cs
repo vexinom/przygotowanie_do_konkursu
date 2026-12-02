@@ -14,6 +14,8 @@ public interface IAdminService
         Guid userId,
         Guid currentAdminId);
 
+    Task<IEnumerable<PendingRequestDto>> GetAllPending();
+
     Task<IdentityResult> ProcessRoleRequestAsync(
         Guid requestId,
         bool accept);

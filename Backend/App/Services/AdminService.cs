@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Backend.Data;
 using Backend.Models;
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +15,8 @@ public class AdminService : IAdminService
     {
         Roles.Admin,
         Roles.Student,
-        Roles.Teacher
+        Roles.Teacher,
+        Roles.Banned
     };
 
     public AdminService(
@@ -27,6 +29,19 @@ public class AdminService : IAdminService
         _context = context;
     }
 
+    public async Task<IEnumerable<PendingRequestDto>> GetAllPending()
+    {
+        return await _context.Requests
+            .Where(r => r.Status == RoleRequestStatus.Pending)
+            .Select(r => new PendingRequestDto
+            {
+                Id = r.Id,
+                RequesterId = r.UserId,
+                RequestedRole = r.RequestedRole
+            })
+            .ToListAsync();
+
+    }
     public async Task<IdentityResult> AddUserRoleAsync(
         Guid userId,
         string newRole)
@@ -91,25 +106,31 @@ public class AdminService : IAdminService
 
         if (!currentRoles.Contains(removedRole))
         {
-            return IdentityResult.Success;
+            return IdentityResult.Failed(
+                new IdentityError
+                {
+                    Description = "User doesn't have the role."
+                }
+            );
         }
 
+        var lastRole = currentRoles.Count == 1;
+        var removeResult = await _userManager.RemoveFromRoleAsync(user, removedRole);
 
-        var removeResult = _userManager.RemoveFromRoleAsync(user, removedRole);
-
-        if (!removeResult.IsCompletedSuccessfully) {
-            return await removeResult;
+        if (!removeResult.Succeeded) {
+            return removeResult;
         }
 
-        if (currentRoles.Count == 1)
+        Console.WriteLine("\n\n\nlast role: " + lastRole + "\n\n\n");
+        if (lastRole)
         {
-            var addResult = _userManager.AddToRoleAsync(user, Roles.Banned);
+            var addResult = await AddUserRoleAsync(userId, Roles.Banned);
 
-            if (!removeResult.IsCompletedSuccessfully) {
-                return await addResult;
+            if (!addResult.Succeeded) {
+                return addResult;
             }
         }
-        return await removeResult;
+        return removeResult;
     }
 
     public async Task<IdentityResult> DeleteUserAsync(

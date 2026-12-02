@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin")]
+// [Authorize(Roles = "Admin")]
 public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;
@@ -13,6 +13,7 @@ public class AdminController : ControllerBase
     {
         _adminService = adminService;
     }
+
 
     [HttpPut("users/{userId:guid}/role")]
     public async Task<IActionResult> ChangeUserRole(
@@ -74,6 +75,11 @@ public class AdminController : ControllerBase
         }
 
         return NoContent();
+    }
+    [HttpGet("role-requests")]
+    public async Task<IEnumerable<PendingRequestDto>> GetAllPending()
+    {
+        return await _adminService.GetAllPending();
     }
 
     [HttpPut("role-requests/{requestId:guid}")]
