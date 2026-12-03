@@ -14,4 +14,25 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
     public DbSet<Contest> Contests { get; set; } = default!;
     public DbSet<HistoryEntry> History { get; set; } = default!;
     public DbSet<RoleRequest> Requests { get; set; } = default!;
+    public DbSet<Group> Groups { get; set; } = default!;
+
+
+    // w zasadzie nie wiem czy to będzie konieczne, ale żeby ef się nie gubił...
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder); 
+                
+        // właściciel grupy (jeden użytkownik, wiele grup)
+        modelBuilder.Entity<Group>()
+            .HasOne(g => g.Owner)
+            .WithMany()
+            .HasForeignKey(g => g.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // członkowie grupy (wielu do wielu)
+        modelBuilder.Entity<Group>()
+            .HasMany(g => g.Users)
+            .WithMany(u => u.Groups);
+    }
 }
+    
