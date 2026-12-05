@@ -89,9 +89,7 @@ public class UserService
         return await _userManager.DeleteAsync(user);
     }
 
-
-    /// =================== ADMIN ZONE =====================
-
+    /// ================ ADMIN ZONE =================
 
 public async Task<List<UserDto>> GetAllUsers()
 {

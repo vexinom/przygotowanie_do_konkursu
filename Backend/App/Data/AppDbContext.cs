@@ -15,13 +15,14 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
     public DbSet<HistoryEntry> History { get; set; } = default!;
     public DbSet<RoleRequest> Requests { get; set; } = default!;
     public DbSet<Group> Groups { get; set; } = default!;
+    public DbSet<BugReport> BugReports { get; set; }
 
 
     // w zasadzie nie wiem czy to będzie konieczne, ale żeby ef się nie gubił...
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder); 
-                
+        base.OnModelCreating(modelBuilder);
+
         // właściciel grupy (jeden użytkownik, wiele grup)
         modelBuilder.Entity<Group>()
             .HasOne(g => g.Owner)
@@ -33,6 +34,12 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
         modelBuilder.Entity<Group>()
             .HasMany(g => g.Users)
             .WithMany(u => u.Groups);
+
+        modelBuilder.Entity<BugReport>()
+            .HasOne(b => b.User)
+            .WithMany()
+            .HasForeignKey(b => b.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
     }
 }
-    

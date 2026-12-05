@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Backend.DTOs;
+using Backend.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -67,11 +68,13 @@ public class UserController : ControllerBase
 
     /// ===== ADMIN FUNCTIONS =====
 
-    [Authorize(Roles = "Admin")]
+
+
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("users")]
     public async Task<ActionResult<List<UserDto>>> GetAllUsers()
         => Ok(await _userService.GetAllUsers());
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("users/{userId:guid}/role")]
     public async Task<IActionResult> ChangeUserRole(
         Guid userId,
@@ -91,7 +94,7 @@ public class UserController : ControllerBase
 
         return NoContent();
     }
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("users/{userId:guid}/role")]
     public async Task<IActionResult> RemoveUserRole(
         Guid userId,
@@ -111,7 +114,7 @@ public class UserController : ControllerBase
 
         return NoContent();
     }
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("users/{userId:guid}")]
     public async Task<IActionResult> DeleteUser(Guid userId)
     {
@@ -134,14 +137,14 @@ public class UserController : ControllerBase
 
         return NoContent();
     }
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("role-requests")]
     public async Task<IEnumerable<PendingRequestDto>> GetAllPending()
     {
         return await _userService.GetAllPending();
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("role-requests/{requestId:guid}")]
     public async Task<IActionResult> ProcessRoleRequest(
         Guid requestId,
