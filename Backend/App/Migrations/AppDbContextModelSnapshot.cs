@@ -22,6 +22,21 @@ namespace Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AppUserGroup", b =>
+                {
+                    b.Property<Guid>("GroupsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UsersId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("GroupsId", "UsersId");
+
+                    b.HasIndex("UsersId");
+
+                    b.ToTable("AppUserGroup");
+                });
+
             modelBuilder.Entity("Backend.Models.Answer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -132,6 +147,26 @@ namespace Backend.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Contests");
+                });
+
+            modelBuilder.Entity("Backend.Models.Group", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Groups");
                 });
 
             modelBuilder.Entity("Backend.Models.HistoryEntry", b =>
@@ -344,6 +379,21 @@ namespace Backend.Migrations
                     b.ToTable("Requests");
                 });
 
+            modelBuilder.Entity("AppUserGroup", b =>
+                {
+                    b.HasOne("Backend.Models.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Backend.Models.Answer", b =>
                 {
                     b.HasOne("Backend.Models.Problem", "Problem")
@@ -353,6 +403,17 @@ namespace Backend.Migrations
                         .IsRequired();
 
                     b.Navigation("Problem");
+                });
+
+            modelBuilder.Entity("Backend.Models.Group", b =>
+                {
+                    b.HasOne("Backend.Models.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("Backend.Models.HistoryEntry", b =>

@@ -46,7 +46,11 @@ public class ApiExceptionHandler : IExceptionHandler
 }
 
 
-public class ForbiddenAccessException : Exception { }
+public class ForbiddenAccessException : Exception
+{
+    public ForbiddenAccessException() { }
+    public ForbiddenAccessException(string message) : base(message) { }
+}
 public class EmailSendException : Exception
 {
     public EmailSendException(string message) : base(message) { }

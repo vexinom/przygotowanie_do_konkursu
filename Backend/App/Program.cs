@@ -29,8 +29,9 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<ISolvingService, SolvingService>();
 builder.Services.AddScoped<IProblemSelector, RandomProblemSelector>();
-builder.Services.AddScoped<IAdminService, AdminService>();
-builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<BugReportService>();
 
 builder.Services.AddProblemDetails(); //do struktury zwracanych błędów https
 builder.Services.AddOpenApi();
