@@ -86,7 +86,7 @@ export default function RoleRequestPage() {
                                                 type="button"
                                                 disabled={isBusy}
                                                 onClick={() =>
-                                                    review.mutate({ id: request.id, accept: true })
+                                                    review.mutate({ id: request.id, accept: false })
                                                 }
                                                 className="rounded-xl border border-white/20 bg-[#7a1a3a] px-4 py-2 text-base font-bold enabled:hover:bg-[#8c2046] disabled:opacity-50"
                                             >

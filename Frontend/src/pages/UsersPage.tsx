@@ -1,10 +1,7 @@
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState } from "react";
 import SearchBar from "../components/SearchBar"; // adjust paths to your project
-import { useAuth } from "../hooks/useAuth";
-import { useRequestRole } from "../hooks/useRoleRequests";
-import { useUsers } from "../hooks/useUsers";
+import { useDeleteUser, useUsers } from "../hooks/useUsers";
 import { getErrorMessage } from "../services/api";
-import type { Role } from "../types/Role";
 import type { User } from "../types/User";
 
 type SortKey = "userName" | "email";
@@ -14,16 +11,12 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
     { value: "email", label: "E-mail" },
 ];
 
-// Roles a user may ask for (Admin is deliberately not requestable)
-const REQUESTABLE_ROLES: Role[] = ["Student", "Teacher", "Moderator"];
-
 export default function UsersPage() {
     const { data: users, isPending, isError, error } = useUsers();
-    const { user: currentUser } = useAuth();
-    const requestRole = useRequestRole();
+    const deleteUser = useDeleteUser();
     const [query, setQuery] = useState<string>("");
+    const [deleted, setDeleted] = useState<boolean>(false);
     const [sortKey, setSortKey] = useState<SortKey>("userName");
-    const [selectedRole, setSelectedRole] = useState<string>("");
 
     const visibleUsers: User[] = useMemo(() => {
         if (users === undefined) return [];
@@ -41,31 +34,6 @@ export default function UsersPage() {
             .sort((a: User, b: User) => a[sortKey].localeCompare(b[sortKey], "pl"));
     }, [users, query, sortKey]);
 
-    // Only roles the current user doesn't have yet
-    const availableRoles: Role[] = useMemo(
-        () =>
-            currentUser === null
-                ? []
-                : REQUESTABLE_ROLES.filter(
-                        (r: Role) => !currentUser.roles.includes(r)
-                    ),
-        [currentUser]
-    );
-
-    function handleRoleChange(e: ChangeEvent<HTMLSelectElement>): void {
-        setSelectedRole(e.target.value);
-        requestRole.reset(); // hide the previous success / error message
-    }
-
-    function handleRequest(): void {
-        if (selectedRole === "") return;
-
-        requestRole.mutate(
-            { requestedRole: selectedRole },
-            { onSuccess: () => setSelectedRole("") }
-        );
-    }
-
     if (isPending) {
         return <p className="text-white/70">Ładowanie…</p>;
     }
@@ -82,65 +50,6 @@ export default function UsersPage() {
                 onSortChange={(value: string) => setSortKey(value as SortKey)}
                 onSearch={setQuery}
             />
-
-            {/* Request a role */}
-            {availableRoles.length > 0 && (
-                <div className="flex shrink-0 flex-wrap items-center gap-4 rounded-2xl bg-nav px-6 py-4">
-                    <div className="relative">
-                        <select
-                            value={selectedRole}
-                            onChange={handleRoleChange}
-                            aria-label="Rola"
-                            className="h-11 cursor-pointer appearance-none rounded-xl border border-white/30 bg-transparent py-0 pl-3.5 pr-11 text-base font-bold text-white outline-none transition-colors hover:border-white/50 focus-visible:border-white/70 focus-visible:ring-2 focus-visible:ring-white/20"
-                        >
-                            <option value="" disabled hidden>
-                                Wybierz rolę
-                            </option>
-                            {availableRoles.map((role: Role) => (
-                                <option
-                                    key={role}
-                                    value={role}
-                                    className="bg-[#1a1213] text-white"
-                                >
-                                    {role}
-                                </option>
-                            ))}
-                        </select>
-                        <svg
-                            aria-hidden="true"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="pointer-events-none absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2 text-white"
-                        >
-                            <path d="M3 8l9 9 9-9" />
-                        </svg>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={handleRequest}
-                        disabled={selectedRole === "" || requestRole.isPending}
-                        className="h-11 rounded-xl border border-white/20 bg-button px-5 text-base font-bold enabled:hover:bg-button-hover disabled:opacity-50"
-                    >
-                        {requestRole.isPending ? "Wysyłanie…" : "Poproś o rolę"}
-                    </button>
-
-                    {requestRole.isSuccess && (
-                        <p role="status" className="text-base text-emerald-300">
-                            Prośba wysłana.
-                        </p>
-                    )}
-                    {requestRole.isError && (
-                        <p role="alert" className="text-base text-rose-300">
-                            {getErrorMessage(requestRole.error)}
-                        </p>
-                    )}
-                </div>
-            )}
 
             <section className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-nav">
                 <table className="w-full border-collapse text-left">
@@ -160,6 +69,9 @@ export default function UsersPage() {
                             </th>
                             <th scope="col" className="px-6 py-3 font-normal">
                                 E-mail potwierdzony
+                            </th>
+                            <th scope="col" className="px-6 py-3 font-normal">
+                                <span className="sr-only">Akcje</span>
                             </th>
                         </tr>
                     </thead>
@@ -185,6 +97,21 @@ export default function UsersPage() {
                                 </td>
                                 <td className="px-6 py-3">
                                     {user.emalConfirmed ? "Tak" : "Nie"}
+                                </td>
+                                <td className="px-6 py-3">
+                                    {/* {!user.roles.includes("Admin") &&  */}
+                                    <div className="flex justify-end">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                deleteUser.mutate(user.id);
+                                                setDeleted((prev: boolean) => !prev);
+                                            }}
+                                            className="rounded-xl border border-white/20 bg-[#7a1a3a] px-4 py-2 text-base font-bold hover:bg-[#8c2046]"
+                                        >
+                                            Usuń
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         ))}
