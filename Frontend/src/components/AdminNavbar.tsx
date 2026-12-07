@@ -54,6 +54,12 @@ export default function AdminNavbar() {
                 >
                     Classes
                 </button>
+                <button
+                    className="px-4 py-2 rounded hover:bg-nav-button-hover"
+                    onClick={() => navigate("/role-requests")}
+                >
+                    Role Requests
+                </button>
             </div>
 
             {/* right column: login / user menu */}

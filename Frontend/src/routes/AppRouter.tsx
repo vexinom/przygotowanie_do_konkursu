@@ -19,6 +19,8 @@ import MePage from "../pages/MePage.tsx";
 import ScrollContestPage from "../pages/ScrollContestPage.tsx";
 import RoleRoute from "./RoleRoute.tsx";
 import AdminLayout from "../layouts/AdminLayout.tsx";
+import UsersPage from "../pages/UsersPage.tsx";
+import RoleRequestPage from "../pages/RoleRequestsPage.tsx";
 
 export default function AppRouter() {
     return (
@@ -46,6 +48,27 @@ export default function AppRouter() {
                     <Route path="contests" element={<ContestsPage />}></Route>
                     <Route path="contests/:id" element={<ScrollContestPage />}></Route>
                     <Route path="me" element={<MePage />}></Route>
+
+                    <Route 
+                        path="users"
+                        element={
+                            <RoleRoute 
+                                views={{
+                                    Admin: <UsersPage />
+                                }}
+                            />
+                        }
+                    ></Route>
+                    <Route 
+                        path="role-requests"
+                        element={
+                            <RoleRoute 
+                                views={{
+                                    Admin: <RoleRequestPage />
+                                }}
+                            />
+                        }
+                    ></Route>
                 </Route>
             </Routes>
         </BrowserRouter>
