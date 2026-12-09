@@ -17,6 +17,12 @@ import ConfirmEmailPage from "../pages/ConfirmEmailPage.tsx";
 import AboutPage from "../pages/AboutPage.tsx";
 import MePage from "../pages/MePage.tsx";
 import ScrollContestPage from "../pages/ScrollContestPage.tsx";
+import RoleRoute from "./RoleRoute.tsx";
+import AdminLayout from "../layouts/AdminLayout.tsx";
+import UsersPage from "../pages/UsersPage.tsx";
+import RoleRequestPage from "../pages/RoleRequestsPage.tsx";
+import GroupsPage from "../pages/GroupsPage.tsx";
+import ConfirmedEmailPage from "../pages/ConfirmedEmailPage.tsx";
 
 export default function AppRouter() {
     return (
@@ -30,17 +36,50 @@ export default function AppRouter() {
                     <Route path="reset-password" element={<ResetPasswordPage/>}/>
                 </Route>
 
-                <Route element={<InformationLayout />}>
-                    <Route path="confirm-email" element={<ConfirmEmailPage/>}/>
+                <Route element={<RoleRoute 
+                allowUnconfirmed
+                views={{
+                    Admin: <InformationLayout />,
+                    Teacher: <InformationLayout />,
+                    Student: <InformationLayout />
+                }}/>}>
+                    <Route path="confirm-email" element={<ConfirmEmailPage />} />
+                    <Route path="confirmed-email" element={<ConfirmedEmailPage />} />
                 </Route>
 
                 {/* MAIN APPLICATION */}
-                <Route element={<DefaultLayout />}>
+                <Route element={<RoleRoute views={{
+                    Admin: <AdminLayout />,
+                    Teacher: <AdminLayout />,
+                    Student: <DefaultLayout />
+                }}/> }> 
                     <Route index element={<HomePage />}></Route>
                     <Route path="about" element={<AboutPage />}></Route>
                     <Route path="contests" element={<ContestsPage />}></Route>
                     <Route path="contests/:id" element={<ScrollContestPage />}></Route>
                     <Route path="me" element={<MePage />}></Route>
+
+                    <Route 
+                        path="users"
+                        element={
+                            <RoleRoute 
+                                views={{
+                                    Admin: <UsersPage />
+                                }}
+                            />
+                        }
+                    ></Route>
+                    <Route 
+                        path="role-requests"
+                        element={
+                            <RoleRoute 
+                                views={{
+                                    Admin: <RoleRequestPage />
+                                }}
+                            />
+                        }
+                    ></Route>
+                    <Route path="classes" element={<GroupsPage />}/>
                 </Route>
             </Routes>
         </BrowserRouter>

@@ -3,7 +3,7 @@ import { useAuth } from "../hooks/useAuth";
 import UserMenu from "./UserMenu";
 
 
-export default function Navbar() {
+export default function DefaultNavbar() {
   const navigate = useNavigate();
   const { user, isLoading } = useAuth();
   return (
@@ -32,6 +32,12 @@ export default function Navbar() {
         onClick={() => navigate("/contests")}
       >
         Contests
+      </button>
+      <button
+          className="px-4 py-2 rounded hover:bg-nav-button-hover"
+          onClick={() => navigate("/classes")}
+      >
+          Classes
       </button>
     </div>
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import {apiPost, getErrorMessage} from "../services/api"
 import IconInput from "./FormInput";
+import { useAuth } from "../hooks/useAuth";
 
 interface RegisterPayload{
     userName: string;
@@ -20,6 +21,8 @@ export default function RegisterForm()
     const [isError, setIsError] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const { login } = useAuth();
+
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setMessage("");
@@ -37,7 +40,8 @@ export default function RegisterForm()
             });
             setIsError(false);
             setMessage("Udało się zarejestrować.");
-            setTimeout(() => {navigate("/login"); }, 1500);
+            login(email, password);
+            setTimeout(() => {navigate("/"); }, 1500);
 
             
         }

@@ -1,6 +1,6 @@
 import { Outlet } from "react-router";
-import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
+import DefaultNavbar from "../components/DefaultNavbar";
 
 export default function DefaultLayout() {
     return (
@@ -8,7 +8,7 @@ export default function DefaultLayout() {
             <Sidebar />
             
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <Navbar/>
+                <DefaultNavbar/>
 
                     <main className=" mr-4 mb-4 min-w-0 flex flex-1 flex-col overflow-hidden text-white">
 
