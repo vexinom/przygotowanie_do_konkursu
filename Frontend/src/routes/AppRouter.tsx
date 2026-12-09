@@ -21,6 +21,8 @@ import RoleRoute from "./RoleRoute.tsx";
 import AdminLayout from "../layouts/AdminLayout.tsx";
 import UsersPage from "../pages/UsersPage.tsx";
 import RoleRequestPage from "../pages/RoleRequestsPage.tsx";
+import GroupsPage from "../pages/GroupsPage.tsx";
+import ConfirmedEmailPage from "../pages/ConfirmedEmailPage.tsx";
 
 export default function AppRouter() {
     return (
@@ -34,13 +36,21 @@ export default function AppRouter() {
                     <Route path="reset-password" element={<ResetPasswordPage/>}/>
                 </Route>
 
-                <Route element={<InformationLayout />}>
-                    <Route path="confirm-email" element={<ConfirmEmailPage/>}/>
+                <Route element={<RoleRoute 
+                allowUnconfirmed
+                views={{
+                    Admin: <InformationLayout />,
+                    Teacher: <InformationLayout />,
+                    Student: <InformationLayout />
+                }}/>}>
+                    <Route path="confirm-email" element={<ConfirmEmailPage />} />
+                    <Route path="confirmed-email" element={<ConfirmedEmailPage />} />
                 </Route>
 
                 {/* MAIN APPLICATION */}
                 <Route element={<RoleRoute views={{
                     Admin: <AdminLayout />,
+                    Teacher: <AdminLayout />,
                     Student: <DefaultLayout />
                 }}/> }> 
                     <Route index element={<HomePage />}></Route>
@@ -69,6 +79,7 @@ export default function AppRouter() {
                             />
                         }
                     ></Route>
+                    <Route path="classes" element={<GroupsPage />}/>
                 </Route>
             </Routes>
         </BrowserRouter>

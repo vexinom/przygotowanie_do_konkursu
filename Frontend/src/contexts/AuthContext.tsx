@@ -56,9 +56,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
     }, []);
 
+    const refreshUser = useCallback(async (): Promise<User | null> => {
+    const refreshed: User | null = await fetchUser();
+    setUser(refreshed);
+    return refreshed;
+}, [fetchUser]);
+
     const value: AuthContextValue = useMemo(
-        () => ({ user, isLoading, login, logout }),
-        [user, isLoading, login, logout]
+        () => ({ user, isLoading, login, logout, refreshUser }),
+        [user, isLoading, login, logout, refreshUser]
     );
 
     return (

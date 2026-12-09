@@ -3,13 +3,21 @@ import { Navigate, useLocation } from "react-router";
 import { useAuth } from "../hooks/useAuth"; // adjust paths to your project
 import { ROLE_PRIORITY, type Role } from "../types/Role";
 
+const CONFIRM_EMAIL_PATH: string = "/confirm-email";
+
 interface RoleRouteProps {
     views: Partial<Record<Role, ReactElement>>; // a page or a layout per role
     children?: ReactNode; // content rendered inside the chosen layout
     fallback?: ReactElement; // shown when none of the user's roles has a view
+    allowUnconfirmed?: boolean; // let users with an unconfirmed email in (default: false)
 }
 
-export default function RoleRoute({ views, children, fallback }: RoleRouteProps) {
+export default function RoleRoute({
+    views,
+    children,
+    fallback,
+    allowUnconfirmed = false,
+}: RoleRouteProps) {
     const { user, isLoading } = useAuth();
     const location = useLocation();
 
@@ -17,6 +25,17 @@ export default function RoleRoute({ views, children, fallback }: RoleRouteProps)
 
     if (user === null) {
         return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    }
+
+    // Logged in, but the email isn't confirmed yet: block the page
+    if (!user.emalConfirmed && !allowUnconfirmed) {
+        return (
+            <Navigate
+                to={CONFIRM_EMAIL_PATH}
+                state={{ from: location.pathname }}
+                replace
+            />
+        );
     }
 
     // Highest-priority role the user has AND that this route has a view for

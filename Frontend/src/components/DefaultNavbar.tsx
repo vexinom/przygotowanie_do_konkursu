@@ -33,6 +33,12 @@ export default function DefaultNavbar() {
       >
         Contests
       </button>
+      <button
+          className="px-4 py-2 rounded hover:bg-nav-button-hover"
+          onClick={() => navigate("/classes")}
+      >
+          Classes
+      </button>
     </div>
 
     {/* right column: login / user menu */}
