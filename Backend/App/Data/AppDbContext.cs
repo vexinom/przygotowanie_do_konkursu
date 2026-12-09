@@ -28,7 +28,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
             .HasOne(g => g.Owner)
             .WithMany()
             .HasForeignKey(g => g.OwnerId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         // członkowie grupy (wielu do wielu)
         modelBuilder.Entity<Group>()
