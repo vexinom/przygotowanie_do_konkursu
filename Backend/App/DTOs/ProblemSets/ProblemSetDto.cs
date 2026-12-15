@@ -1,6 +1,6 @@
 namespace Backend.DTOs;
 
-public class ContestDto
+public class ProblemSetDto
 {
     public required Guid Id { get; set; }
 

@@ -44,12 +44,12 @@ public class SolvingService : ISolvingService
             .FirstOrDefaultAsync();
     }
 
-    public async Task<ProblemToSolveDto?> GetNextProblemInContest(ClaimsPrincipal principal, Guid contestId)
+    public async Task<ProblemToSolveDto?> GetNextProblemInProblemSet(ClaimsPrincipal principal, Guid problemSetId)
     {
         var userId = principal.GetUserId();
 
         return await _context.Problems
-            .Where(p => p.ContestId == contestId && !p.IsDeleted)
+            .Where(p => p.ProblemSetId == problemSetId && !p.IsDeleted)
             .OrderBy(p => EF.Functions.Random())
             .Select(p => new ProblemToSolveDto
             {

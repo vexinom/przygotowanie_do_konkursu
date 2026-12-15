@@ -29,9 +29,9 @@ export default function AdminNavbar() {
 
                 <button
                     className="px-4 py-2 rounded hover:bg-nav-button-hover"
-                    onClick={() => navigate("/contests")}
+                    onClick={() => navigate("/problemSets")}
                 >
-                    Contests
+                    ProblemSets
                 </button>
 
                 <button

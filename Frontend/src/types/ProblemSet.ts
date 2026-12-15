@@ -1,7 +1,7 @@
-interface Contest {
+interface ProblemSet {
     id: string
     name: string 
     description: string 
 }
 
-export type { Contest }
+export type { ProblemSet }

@@ -7,5 +7,5 @@ public class ProblemDto
     public required string Content { get; set; }
     public required List<AnswerDto> Answers { get; set; }
 
-    public Guid? ContestId { get; set; } 
+    public Guid? ProblemSetId { get; set; }
 }

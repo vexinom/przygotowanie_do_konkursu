@@ -1,6 +1,6 @@
 namespace Backend.Models;
 
-public class Contest
+public class ProblemSet
 {
     public Guid  Id { get; set; } = Guid.NewGuid();
     public bool IsDeleted { get; set; } = false;

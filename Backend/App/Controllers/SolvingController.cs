@@ -18,12 +18,12 @@ public class SolvingController : ControllerBase
 
     [HttpGet("next")]
     public async Task<ActionResult<ProblemToSolveDto>> Next(
-        [FromQuery] Guid? contestId = null
+        [FromQuery] Guid? problemSetId = null
     )
     {
-        var problem = contestId is null
+        var problem = problemSetId is null
             ? await _solvingService.GetNextProblem(User)
-            : await _solvingService.GetNextProblemInContest(User, contestId.Value);
+            : await _solvingService.GetNextProblemInProblemSet(User, problemSetId.Value);
         return problem is null ? NoContent() : Ok(problem);
     }
 

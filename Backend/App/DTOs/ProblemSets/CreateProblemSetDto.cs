@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Backend.DTOs;
 
-public class CreateContestDto
+public class CreateProblemSetDto
 {
     [Required]
     public required string Name { get; set; } 

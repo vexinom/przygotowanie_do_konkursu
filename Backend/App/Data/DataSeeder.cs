@@ -77,9 +77,9 @@ public static class DataSeeder
         if (await context.Problems.AnyAsync(p => !p.IsDeleted))
             return;
 
-        var math = await EnsureContestAsync(context,
+        var math = await EnsureProblemSetAsync(context,
             "Konkurs matematyczny", "Zadania z arytmetyki, geometrii i analizy.");
-        var cs = await EnsureContestAsync(context,
+        var cs = await EnsureProblemSetAsync(context,
             "Konkurs informatyczny", "Zadania z algorytmów i struktur danych.");
 
         context.Problems.AddRange(
@@ -225,24 +225,24 @@ public static class DataSeeder
         await context.SaveChangesAsync();
     }
 
-    private static async Task<Contest> EnsureContestAsync(AppDbContext context, string name, string description)
+    private static async Task<ProblemSet> EnsureProblemSetAsync(AppDbContext context, string name, string description)
     {
-        var contest = await context.Contests
+        var problemSet = await context.ProblemSets
             .FirstOrDefaultAsync(c => !c.IsDeleted && c.Name == name);
 
-        if (contest is not null)
-            return contest;
+        if (problemSet is not null)
+            return problemSet;
 
-        contest = new Contest { Name = name, Description = description };
-        context.Contests.Add(contest);
-        return contest;
+        problemSet = new ProblemSet { Name = name, Description = description };
+        context.ProblemSets.Add(problemSet);
+        return problemSet;
     }
 
     private static Problem NewProblem(
-        Contest contest, string content, params (string Content, bool IsCorrect)[] answers) => new()
+        ProblemSet problemSet, string content, params (string Content, bool IsCorrect)[] answers) => new()
     {
         Content = content,
-        ContestId = contest.Id,
+        ProblemSetId = problemSet.Id,
         Answers = answers
             .Select(a => new Answer { Content = a.Content, IsCorrect = a.IsCorrect })
             .ToList()

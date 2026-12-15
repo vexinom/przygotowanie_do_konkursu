@@ -6,20 +6,20 @@ using Backend.Data;
 
 namespace Backend.Services;
 
-public class ContestService : IContestService
+public class ProblemSetService : IProblemSetService
 {
     private readonly AppDbContext _context;
 
-    public ContestService(AppDbContext context)
+    public ProblemSetService(AppDbContext context)
     {
         _context = context;
     }
 
-    public async Task<IEnumerable<ContestDto>> GetAll()
+    public async Task<IEnumerable<ProblemSetDto>> GetAll()
     {
-        return await _context.Contests
+        return await _context.ProblemSets
             .Where(c => !c.IsDeleted)
-            .Select(c => new ContestDto
+            .Select(c => new ProblemSetDto
             {
                 Id = c.Id,
                 Name = c.Name,
@@ -28,11 +28,11 @@ public class ContestService : IContestService
             .ToListAsync();
         } 
 
-    public async Task<ContestDto?> GetById(Guid id)
+    public async Task<ProblemSetDto?> GetById(Guid id)
     {
-        return await _context.Contests
+        return await _context.ProblemSets
             .Where(c => !c.IsDeleted && c.Id == id)
-            .Select(c => new ContestDto
+            .Select(c => new ProblemSetDto
             {
                 Id = c.Id,
                 Name = c.Name,
@@ -41,47 +41,47 @@ public class ContestService : IContestService
             .FirstOrDefaultAsync();
     } 
 
-    public async Task<ContestDto> Create(CreateContestDto dto)
+    public async Task<ProblemSetDto> Create(CreateProblemSetDto dto)
     {
-        var contest = new Contest
+        var problemSet = new ProblemSet
         {
             Name = dto.Name,
             Description = dto.Description!
         };
 
-        _context.Add(contest);
+        _context.Add(problemSet);
         await _context.SaveChangesAsync();
 
-        return new ContestDto
+        return new ProblemSetDto
         {
-            Id = contest.Id,
+            Id = problemSet.Id,
             Name = dto.Name,
             Description = dto.Description
         };
     } 
 
-    public async Task<ContestDto> Update(Guid id, UpdateContestDto dto)
+    public async Task<ProblemSetDto> Update(Guid id, UpdateProblemSetDto dto)
     {
-        var contest = await _context.Contests
+        var problemSet = await _context.ProblemSets
             .FirstOrDefaultAsync(c => !c.IsDeleted && c.Id == id)
             ?? throw new KeyNotFoundException("Problem not found.");
         
-        contest.Name = dto.Name;
-        contest.Description = dto.Description;
+        problemSet.Name = dto.Name;
+        problemSet.Description = dto.Description;
 
         await _context.SaveChangesAsync();
         
-        return new ContestDto
+        return new ProblemSetDto
         {
-            Id = contest.Id,
-            Name = contest.Name,
-            Description = contest.Description  
+            Id = problemSet.Id,
+            Name = problemSet.Name,
+            Description = problemSet.Description  
         };
     } 
 
     public async Task Delete(Guid id)
     {
-        var problem = await _context.Contests
+        var problem = await _context.ProblemSets
             .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted)
             ?? throw new KeyNotFoundException("Problem not found.");
         

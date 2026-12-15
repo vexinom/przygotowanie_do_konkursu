@@ -20,7 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 
 //dodawnie kontrolerów i serwisów
 builder.Services.AddControllers();
-builder.Services.AddScoped<IContestService, ContestService>();
+builder.Services.AddScoped<IProblemSetService, ProblemSetService>();
 builder.Services.AddScoped<IProblemService, ProblemService>();
 builder.Services.AddScoped<IUserProgressService, UserProgressService>();
 builder.Services.AddScoped<IAuthService, AuthService>();

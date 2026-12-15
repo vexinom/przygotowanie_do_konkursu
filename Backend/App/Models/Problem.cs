@@ -7,8 +7,8 @@ public class Problem
     public bool IsDeleted { get; set; } = false;
     
     
-    public Guid? ContestId { get; set; }
-    public Contest? Contest { get; set; }
+    public Guid? ProblemSetId { get; set; }
+    public ProblemSet? ProblemSet { get; set; }
 
     
     public ICollection<Answer> Answers { get; set; } = new List<Answer>();
