@@ -21,6 +21,7 @@ public class GroupsController : ControllerBase
 
 
     [HttpPost]
+    [Authorize(Roles = "Teacher,Admin")]
     public async Task<ActionResult<GroupDto>> Create(CreateGroupDto dto)
     {
         var group = await _groupService.Create(CurrentUserId, dto);
@@ -42,7 +43,30 @@ public class GroupsController : ControllerBase
     }
 
 
+    [HttpGet("{groupId:guid}/problem-sets")]
+    public async Task<ActionResult<List<ProblemSetDto>>> GetProblemSets(Guid groupId)
+    {
+        return await _groupService.GetProblemSets(groupId, CurrentUserId);
+    }
+
+    [HttpPost("{groupId:guid}/problem-sets/{problemSetId:guid}")]
+    [Authorize(Roles = "Teacher,Admin")]
+    public async Task<IActionResult> AddProblemSet(Guid groupId, Guid problemSetId)
+    {
+        await _groupService.AddProblemSet(groupId, problemSetId, CurrentUserId);
+        return NoContent();
+    }
+
+    [HttpDelete("{groupId:guid}/problem-sets/{problemSetId:guid}")]
+    [Authorize(Roles = "Teacher,Admin")]
+    public async Task<IActionResult> RemoveProblemSet(Guid groupId, Guid problemSetId)
+    {
+        await _groupService.RemoveProblemSet(groupId, problemSetId, CurrentUserId);
+        return NoContent();
+    }
+
     [HttpPost("{groupId:guid}/users/{userId:guid}")]
+    [Authorize(Roles = "Teacher,Admin")]
     public async Task<IActionResult> AddUser(Guid groupId, Guid userId)
     {
         await _groupService.AddUser(groupId, userId, CurrentUserId);
@@ -51,6 +75,7 @@ public class GroupsController : ControllerBase
 
 
     [HttpDelete("{groupId:guid}/users/{userId:guid}")]
+    [Authorize(Roles = "Teacher,Admin")]
     public async Task<IActionResult> RemoveUser(Guid groupId, Guid userId)
     {
         await _groupService.RemoveUser(groupId, userId, CurrentUserId);
@@ -59,6 +84,7 @@ public class GroupsController : ControllerBase
 
 
     [HttpDelete("{groupId:guid}")]
+    [Authorize(Roles = "Teacher,Admin")]
     public async Task<IActionResult> Delete(Guid groupId)
     {
         await _groupService.Delete(groupId, CurrentUserId);

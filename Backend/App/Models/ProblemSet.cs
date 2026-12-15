@@ -7,7 +7,9 @@ public class ProblemSet
     public string Name {get; set;} = string.Empty;
     public string? Description {get; set;} 
 
-    
+    public Guid? OwnerId { get; set; }
+    public AppUser? Owner { get; set; }
+
     public ICollection<Problem> Problems { get; set; } = new List<Problem>();
 
 }

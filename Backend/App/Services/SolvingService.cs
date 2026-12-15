@@ -36,6 +36,9 @@ public class SolvingService : ISolvingService
             {
                 Id = p.Id,
                 Content = p.Content,
+                ProblemSetIds = p.ProblemSets
+                    .Select(s => s.Id)
+                    .ToList(),
                 Answers = p.Answers
                     .Where(a => !a.IsDeleted)
                     .Select(a => new AnswerOptionDto { Id = a.Id, Content = a.Content })
@@ -49,12 +52,15 @@ public class SolvingService : ISolvingService
         var userId = principal.GetUserId();
 
         return await _context.Problems
-            .Where(p => p.ProblemSetId == problemSetId && !p.IsDeleted)
+            .Where(p => p.ProblemSets.Any(s => s.Id == problemSetId) && !p.IsDeleted)
             .OrderBy(p => EF.Functions.Random())
             .Select(p => new ProblemToSolveDto
             {
                 Id = p.Id,
                 Content = p.Content,
+                ProblemSetIds = p.ProblemSets
+                    .Select(s => s.Id)
+                    .ToList(),
 
                 Answers = p.Answers
                     .Where(a => !a.IsDeleted)

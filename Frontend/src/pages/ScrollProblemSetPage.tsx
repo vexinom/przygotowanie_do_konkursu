@@ -93,7 +93,7 @@ export default function ScrollProblemSetPage() {
                         <ProblemCard
                             problem={item.problem}
                             // adjust to the fields your Problem type has
-                            breadcrumb={item.problem.problemSetId}
+                            breadcrumb={item.problem.problemSetIds.join(" › ")}
                             selectedAnswerId={item.selectedAnswerId}
                             result={item.result}
                             disabled={item.selectedAnswerId !== undefined}

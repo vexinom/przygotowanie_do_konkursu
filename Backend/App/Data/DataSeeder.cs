@@ -6,15 +6,16 @@ namespace Backend.Data;
 public static class DataSeeder
 {
     public static async Task SeedAsync(IServiceProvider serviceProvider)
-{
-    var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-    var userManager = serviceProvider.GetRequiredService<UserManager<AppUser>>();
-    var context = serviceProvider.GetRequiredService<AppDbContext>();
+    {
+        var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        var userManager = serviceProvider.GetRequiredService<UserManager<AppUser>>();
+        var context = serviceProvider.GetRequiredService<AppDbContext>();
 
-    await SeedRolesAsync(roleManager);
-    await SeedUsersAsync(userManager);
-    await SeedProblemsAsync(context);
-}
+        await SeedRolesAsync(roleManager);
+        var (teacher, student) = await SeedUsersAsync(userManager);
+        await SeedProblemsAsync(context);
+        await SeedGroupAsync(context, teacher, student);
+    }
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole<Guid>> roleManager)
     {
@@ -36,19 +37,20 @@ public static class DataSeeder
         }
     }
 
-    private static async Task SeedUsersAsync(UserManager<AppUser> userManager)
+    private static async Task<(AppUser Teacher, AppUser Student)> SeedUsersAsync(UserManager<AppUser> userManager)
     {
         await EnsureUserAsync(userManager, "admin", "admin@amu.edu.pl", "Admin123!", Roles.Admin);
-        await EnsureUserAsync(userManager, "nauczyciel", "nauczyciel@amu.edu.pl", "Teacher123!", Roles.Teacher);
-        await EnsureUserAsync(userManager, "uczen", "uczen@amu.edu.pl", "Student123!", Roles.Student);
+        var teacher = await EnsureUserAsync(userManager, "nauczyciel", "nauczyciel@amu.edu.pl", "Teacher123!", Roles.Teacher);
+        var student = await EnsureUserAsync(userManager, "uczen", "uczen@amu.edu.pl", "Student123!", Roles.Student);
+        return (teacher, student);
     }
 
-    private static async Task EnsureUserAsync(
+    private static async Task<AppUser> EnsureUserAsync(
         UserManager<AppUser> userManager, string username,  string email, string password, string role)
     {
         var existingUser = await userManager.FindByEmailAsync(email);
         if (existingUser is not null)
-            return;
+            return existingUser;
 
         var user = new AppUser
         {
@@ -70,19 +72,69 @@ public static class DataSeeder
             throw new InvalidOperationException(
                 $"Nie udało się przypisać roli {role} użytkownikowi {email}: {FormatErrors(roleResult)}");
         }
+
+        return user;
+    }
+
+    private static async Task SeedGroupAsync(AppDbContext context, AppUser teacher, AppUser student)
+    {
+        // Po usunięciu grupy nie twórz ponownie materiałów nauczyciela.
+        var groupId = Guid.Parse("d4770086-237a-4bf3-b7ae-492ab625529a");
+        var practiceId = Guid.Parse("53f7fc65-05e9-4ad9-a780-26388103ab8a");
+        if (await context.Groups.AnyAsync(g => g.Id == groupId) ||
+            await context.ProblemSets.AnyAsync(s => s.Id == practiceId))
+            return;
+
+        var practice = new ProblemSet { Id = practiceId, OwnerId = teacher.Id, Name = "Powtórka z arytmetyki" };
+        var shared = await context.Problems.FirstOrDefaultAsync(p =>
+            p.OwnerId == null && !p.IsDeleted && p.Content == "Ile wynosi 7 · 8?");
+        if (shared is not null)
+            practice.Problems.Add(shared);
+
+        var exercise = NewProblem(practice, "Ile wynosi 15% z 200?",
+            ("15", false), ("30", true), ("45", false));
+        exercise.OwnerId = teacher.Id;
+        var loose = NewProblem(null, "Ile wynosi 3⁴?",
+            ("12", false), ("64", false), ("81", true));
+        loose.OwnerId = teacher.Id;
+
+        context.Problems.AddRange(exercise, loose);
+        context.Groups.Add(new Group
+        {
+            Id = groupId,
+            Name = "Koło matematyczne",
+            OwnerId = teacher.Id,
+            Users = [teacher, student],
+            ProblemSets = [practice]
+        });
+
+        var homework = await context.ProblemSets.FirstOrDefaultAsync(s =>
+            s.OwnerId == null && !s.IsDeleted && s.Name == "Konkurs matematyczny");
+        if (homework is not null)
+        {
+            var now = DateTime.UtcNow;
+            context.Assignments.Add(new Assignment
+            {
+                GroupId = groupId,
+                ProblemSetId = homework.Id,
+                Title = "Przygotowanie do konkursu matematycznego",
+                CreatedAt = now,
+                DueDate = now.AddDays(7)
+            });
+        }
+
+        await context.SaveChangesAsync();
     }
 
     private static async Task SeedProblemsAsync(AppDbContext context)
     {
-        if (await context.Problems.AnyAsync(p => !p.IsDeleted))
-            return;
-
         var math = await EnsureProblemSetAsync(context,
             "Konkurs matematyczny", "Zadania z arytmetyki, geometrii i analizy.");
         var cs = await EnsureProblemSetAsync(context,
             "Konkurs informatyczny", "Zadania z algorytmów i struktur danych.");
 
-        context.Problems.AddRange(
+        Problem[] examples =
+        [
             NewProblem(math, "Ile wynosi 7 · 8?",
                 ("54", false), ("56", true), ("58", false), ("64", false)),
 
@@ -220,15 +272,21 @@ public static class DataSeeder
 
             NewProblem(cs, "Rozważmy funkcję int f(int x) { return x * x; }. Wywołanie f(f(x)) oblicza:",
                 ("x^2", false), ("x", false), ("x^3", false), ("x^4", true))
-        );
+        ];
 
+        var contents = examples.Select(p => p.Content).ToArray();
+        var existing = await context.Problems
+            .Where(p => p.OwnerId == null && contents.Contains(p.Content))
+            .Select(p => p.Content)
+            .ToHashSetAsync();
+        context.Problems.AddRange(examples.Where(p => !existing.Contains(p.Content)));
         await context.SaveChangesAsync();
     }
 
     private static async Task<ProblemSet> EnsureProblemSetAsync(AppDbContext context, string name, string description)
     {
         var problemSet = await context.ProblemSets
-            .FirstOrDefaultAsync(c => !c.IsDeleted && c.Name == name);
+            .FirstOrDefaultAsync(c => !c.IsDeleted && c.OwnerId == null && c.Name == name);
 
         if (problemSet is not null)
             return problemSet;
@@ -239,10 +297,10 @@ public static class DataSeeder
     }
 
     private static Problem NewProblem(
-        ProblemSet problemSet, string content, params (string Content, bool IsCorrect)[] answers) => new()
+        ProblemSet? problemSet, string content, params (string Content, bool IsCorrect)[] answers) => new()
     {
         Content = content,
-        ProblemSetId = problemSet.Id,
+        ProblemSets = problemSet is null ? [] : [problemSet],
         Answers = answers
             .Select(a => new Answer { Content = a.Content, IsCorrect = a.IsCorrect })
             .ToList()

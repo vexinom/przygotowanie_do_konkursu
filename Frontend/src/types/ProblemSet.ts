@@ -4,4 +4,12 @@ interface ProblemSet {
     description: string 
 }
 
-export type { ProblemSet }
+interface ProblemSetDto {
+    id: string
+    name: string
+    description: string | null
+    ownerId: string | null
+    problemIds: string[]
+}
+
+export type { ProblemSet, ProblemSetDto }

@@ -1,48 +1,66 @@
+
 using Backend.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Backend.DTOs;
-using Backend.Models;
+using System.Security.Claims;
 
 namespace Backend.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class ProblemSetController : ControllerBase
 {
-    private readonly IProblemSetService _service;
-    
-    public ProblemSetController(IProblemSetService service)
+    private readonly ProblemSetService _service;
+
+    public ProblemSetController(ProblemSetService service)
     {
         _service = service;
     }
 
-    [HttpGet]
-    public async Task<ActionResult<List<ProblemSetDto>>> GetAll()
-        => Ok(await _service.GetAll());
+    private Guid CurrentUserId =>
+        Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-    [HttpGet("{id}")]
+    [HttpGet]
+    public async Task<ActionResult<List<ProblemSetDto>>> GetAll([FromQuery] ProblemSetFilterDto filters)
+    {
+        return Ok(await _service.GetAll(CurrentUserId, filters));
+    }
+
+    [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProblemSetDto>> GetById(Guid id)
     {
-        var problemSet = await _service.GetById(id);
-
-        if (problemSet is null)
-            return NotFound();
-
+        var problemSet = await _service.GetById(id, CurrentUserId);
         return Ok(problemSet);
     }
 
     [HttpPost]
-    public async Task<ActionResult<ProblemSetDto>> Create(CreateProblemSetDto dto)
-        => Ok(await _service.Create(dto));
-
-    [HttpPut("{id}")]
-    public async Task<ActionResult<ProblemSetDto>> Update(Guid id, UpdateProblemSetDto dto)
-        => Ok(await _service.Update(id, dto));
-
-    [HttpDelete("{id}")]
-    public async Task<ActionResult> Delete(Guid id)
+    public async Task<ActionResult<ProblemSetDto>> Create(
+        CreateProblemSetDto dto)
     {
-        await _service.Delete(id);
+        var problemSet = await _service.Create(CurrentUserId, dto);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = problemSet.Id },
+            problemSet
+        );
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ProblemSetDto>> Update(
+        Guid id,
+        UpdateProblemSetDto dto)
+    {
+        var problemSet = await _service.Update(id, CurrentUserId, dto);
+        return Ok(problemSet);
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        await _service.Delete(id, CurrentUserId);
         return NoContent();
     }
 }

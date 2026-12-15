@@ -15,17 +15,53 @@ public class ProblemService : IProblemService
         _context = context;
     }
 
-    public async Task<IEnumerable<ProblemSummaryDto>> GetAll()
+    public async Task<IEnumerable<ProblemSummaryDto>> GetAll(Guid userId, ProblemFilterDto filters)
     {
-        return await _context.Problems
-            .Where(p => !p.IsDeleted)
+        var query = _context.Problems
+            .Where(p => !p.IsDeleted &&
+                (p.OwnerId == null || p.OwnerId == userId));
+
+        if (filters.OwnedByMe == true)
+            query = query.Where(p => p.OwnerId == userId);
+
+        if (filters.ProblemSetId is Guid setId)
+            query = query.Where(p => p.ProblemSets.Any(s => !s.IsDeleted && s.Id == setId));
+
+        if (!string.IsNullOrWhiteSpace(filters.Search))
+        {
+            var search = filters.Search.Trim();
+            query = query.Where(p => p.Content.Contains(search));
+        }
+
+        return await query
             .OrderBy(p => p.Content)
             .Select(p => new ProblemSummaryDto
             {
                 Id = p.Id,
                 Content = p.Content,
                 AnswersCount = p.Answers.Count(a => !a.IsDeleted),
-                ProblemSetId = p.ProblemSetId
+                ProblemSetIds = p.ProblemSets
+                    .Select(s => s.Id)
+                    .ToList()
+            })
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<ProblemSummaryDto>> GetAvaliable(Guid userId)
+    {
+        return await _context.Problems
+            .Where(p => !p.IsDeleted &&
+                (p.OwnerId == userId || p.OwnerId == null))
+            .OrderBy(p => p.Content)
+            .Select(p => new ProblemSummaryDto
+            {
+                Id = p.Id,
+                Content = p.Content,
+                AnswersCount = p.Answers.Count(a => !a.IsDeleted),
+                ProblemSetIds = p.ProblemSets
+                    .Where(s => !s.IsDeleted)
+                    .Select(s => s.Id)
+                    .ToList()
             })
             .ToListAsync();
     }
@@ -47,14 +83,15 @@ public class ProblemService : IProblemService
                         IsCorrect = a.IsCorrect
                     })
                     .ToList(),
-                ProblemSetId = p.ProblemSetId
+                ProblemSetIds = p.ProblemSets
+                    .Select(s => s.Id)
+                    .ToList()
             })
             .FirstOrDefaultAsync()
-            ?? throw new KeyNotFoundException("Problem not found.");
-            
+            ?? throw new KeyNotFoundException("Problem not found.");   
     }
 
-    public async Task<ProblemDto> Create(CreateProblemDto dto)
+    public async Task<ProblemDto> Create(Guid ownerId, CreateProblemDto dto)
     {
         //sprawdzenie ilości dodanych odpowiedzi jest w Dto (a przyjanmniej powinno...)
         //przynajmniej jedna musi być poprawna
@@ -64,11 +101,14 @@ public class ProblemService : IProblemService
         }
     
 
+        var problemSets = await GetProblemSetsAsync(dto.ProblemSetIds);
+
         var problem = new Problem
         {
             Content = dto.Content,
             IsDeleted = false,
-            ProblemSetId = dto.ProblemSetId,
+            OwnerId = ownerId,
+            ProblemSets = problemSets,
             Answers = dto.Answers.Select(a => new Answer
             {
                 Content = a.Content,
@@ -84,7 +124,10 @@ public class ProblemService : IProblemService
         {
             Id = problem.Id,
             Content = problem.Content,
-            ProblemSetId = problem.ProblemSetId,
+            OwnerId = ownerId,
+            ProblemSetIds = problem.ProblemSets
+                .Select(s => s.Id)
+                .ToList(),
             Answers = problem.Answers
                 .Where(a => !a.IsDeleted)
                 .Select(a => new AnswerDto
@@ -97,11 +140,13 @@ public class ProblemService : IProblemService
         };
     }
 
-    public async Task<ProblemDto> Update(Guid id, UpdateProblemDto dto)
+
+    public async Task<ProblemDto> Update(Guid id, UpdateProblemDto dto, Guid userId, bool isAdmin)
     {
         var problem = await _context.Problems
             .Include(p => p.Answers)
-            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+            .Include(p => p.ProblemSets)
+            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted && (isAdmin || p.OwnerId == userId));
 
         if (problem is null)
         {
@@ -114,7 +159,13 @@ public class ProblemService : IProblemService
         }
 
         problem.Content = dto.Content; //aktalizacja polecenia
-        problem.ProblemSetId = dto.ProblemSetId;
+
+        var problemSets = await GetProblemSetsAsync(dto.ProblemSetIds);
+        problem.ProblemSets.Clear();
+        foreach (var problemSet in problemSets)
+        {
+            problem.ProblemSets.Add(problemSet);
+        }
 
         var existingAnswers = problem.Answers
             .Where(a => !a.IsDeleted)
@@ -169,7 +220,9 @@ public class ProblemService : IProblemService
         {
             Id = problem.Id,
             Content = problem.Content,
-            ProblemSetId = problem.ProblemSetId,
+            ProblemSetIds = problem.ProblemSets
+                .Select(s => s.Id)
+                .ToList(),
             Answers = problem.Answers
                 .Where(a => !a.IsDeleted)
                 .Select(a => new AnswerDto
@@ -182,11 +235,12 @@ public class ProblemService : IProblemService
         };
     }
 
-    public async Task Delete(Guid id)
+
+    public async Task Delete(Guid id, Guid userId)
     {
         var problem = await _context.Problems
             .Include(p => p.Answers)
-            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted && p.OwnerId == userId);
 
         if (problem == null)
         {
@@ -202,4 +256,18 @@ public class ProblemService : IProblemService
 
         await _context.SaveChangesAsync();
     }
+
+    private async Task<List<ProblemSet>> GetProblemSetsAsync(IEnumerable<Guid> problemSetIds)
+    {
+        var requestedIds = problemSetIds.Distinct().ToList();
+        var problemSets = await _context.ProblemSets
+            .Where(s => !s.IsDeleted && requestedIds.Contains(s.Id))
+            .ToListAsync();
+
+        if (problemSets.Count != requestedIds.Count)
+            throw new KeyNotFoundException("Problem set not found.");
+
+        return problemSets;
+    }
+    
 }

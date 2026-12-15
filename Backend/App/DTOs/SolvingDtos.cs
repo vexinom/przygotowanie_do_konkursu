@@ -12,6 +12,7 @@ public class ProblemToSolveDto
 {
     public Guid Id { get; set; }
     public string Content { get; set; } = null!;
+    public List<Guid> ProblemSetIds { get; set; } = new();
     public List<AnswerOptionDto> Answers { get; set; } = new();
 }
 

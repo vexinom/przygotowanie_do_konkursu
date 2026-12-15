@@ -10,4 +10,5 @@ public class Group
     public required string Name { get; set; }
 
     public List<AppUser> Users { get; set; } = new();
+    public ICollection<ProblemSet> ProblemSets { get; set; } = new List<ProblemSet>();
 }

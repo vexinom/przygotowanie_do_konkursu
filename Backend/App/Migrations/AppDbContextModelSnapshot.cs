@@ -128,6 +128,40 @@ namespace Backend.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Backend.Models.Assignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProblemSetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("ProblemSetId");
+
+                    b.ToTable("Assignments");
+                });
+
             modelBuilder.Entity("Backend.Models.Group", b =>
                 {
                     b.Property<Guid>("Id")
@@ -194,12 +228,12 @@ namespace Backend.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid?>("ProblemSetId")
+                    b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProblemSetId");
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Problems");
                 });
@@ -220,7 +254,12 @@ namespace Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("ProblemSets");
                 });
@@ -253,6 +292,21 @@ namespace Backend.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("BugReports");
+                });
+
+            modelBuilder.Entity("GroupProblemSet", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProblemSetsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("GroupId", "ProblemSetsId");
+
+                    b.HasIndex("ProblemSetsId");
+
+                    b.ToTable("GroupProblemSet");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
@@ -385,6 +439,21 @@ namespace Backend.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ProblemProblemSet", b =>
+                {
+                    b.Property<Guid>("ProblemSetsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProblemsId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ProblemSetsId", "ProblemsId");
+
+                    b.HasIndex("ProblemsId");
+
+                    b.ToTable("ProblemProblemSet");
+                });
+
             modelBuilder.Entity("RoleRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -435,6 +504,25 @@ namespace Backend.Migrations
                     b.Navigation("Problem");
                 });
 
+            modelBuilder.Entity("Backend.Models.Assignment", b =>
+                {
+                    b.HasOne("Backend.Models.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.ProblemSet", "ProblemSet")
+                        .WithMany()
+                        .HasForeignKey("ProblemSetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("ProblemSet");
+                });
+
             modelBuilder.Entity("Backend.Models.Group", b =>
                 {
                     b.HasOne("Backend.Models.AppUser", "Owner")
@@ -467,11 +555,20 @@ namespace Backend.Migrations
 
             modelBuilder.Entity("Backend.Models.Problem", b =>
                 {
-                    b.HasOne("Backend.Models.ProblemSet", "ProblemSet")
-                        .WithMany("Problems")
-                        .HasForeignKey("ProblemSetId");
+                    b.HasOne("Backend.Models.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId");
 
-                    b.Navigation("ProblemSet");
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("Backend.Models.ProblemSet", b =>
+                {
+                    b.HasOne("Backend.Models.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId");
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("BugReport", b =>
@@ -483,6 +580,21 @@ namespace Backend.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GroupProblemSet", b =>
+                {
+                    b.HasOne("Backend.Models.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.ProblemSet", null)
+                        .WithMany()
+                        .HasForeignKey("ProblemSetsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -536,14 +648,24 @@ namespace Backend.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ProblemProblemSet", b =>
+                {
+                    b.HasOne("Backend.Models.ProblemSet", null)
+                        .WithMany()
+                        .HasForeignKey("ProblemSetsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.Problem", null)
+                        .WithMany()
+                        .HasForeignKey("ProblemsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Backend.Models.Problem", b =>
                 {
                     b.Navigation("Answers");
-                });
-
-            modelBuilder.Entity("Backend.Models.ProblemSet", b =>
-                {
-                    b.Navigation("Problems");
                 });
 #pragma warning restore 612, 618
         }
