@@ -4,7 +4,7 @@ interface Problem {
     id: string,
     content: string,
     answers: [Answer],
-    contestId: string
+    problemSetId: string
 }
 
 export type { Problem }

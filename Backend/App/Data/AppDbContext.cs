@@ -11,7 +11,7 @@ public class AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>
 
     public DbSet<Problem> Problems { get; set; } = default!;
     public DbSet<Answer> Answers { get; set; } = default!;
-    public DbSet<Contest> Contests { get; set; } = default!;
+    public DbSet<ProblemSet> ProblemSets { get; set; } = default!;
     public DbSet<HistoryEntry> History { get; set; } = default!;
     public DbSet<RoleRequest> Requests { get; set; } = default!;
     public DbSet<Group> Groups { get; set; } = default!;

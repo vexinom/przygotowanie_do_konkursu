@@ -12,7 +12,7 @@ interface FeedItem {
     result?: SolutionResult;
 }
 
-export default function ScrollContestPage() {
+export default function ScrollProblemSetPage() {
     const { data: firstProblem, isPending, isError, error } = useRandomProblem();
     const submit = useSubmitSolution();
     const [items, setItems] = useState<FeedItem[]>([]);
@@ -93,7 +93,7 @@ export default function ScrollContestPage() {
                         <ProblemCard
                             problem={item.problem}
                             // adjust to the fields your Problem type has
-                            breadcrumb={item.problem.contestId}
+                            breadcrumb={item.problem.problemSetId}
                             selectedAnswerId={item.selectedAnswerId}
                             result={item.result}
                             disabled={item.selectedAnswerId !== undefined}

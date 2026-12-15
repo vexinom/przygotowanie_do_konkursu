@@ -9,5 +9,5 @@ public class CreateProblemDto
     [Required]
     [MinLength(2, ErrorMessage = "At least two answers must be added.")]
     public required List<CreateAnswerDto> Answers { get; set; }
-    public Guid? ContestId { get; set; } 
+    public Guid? ProblemSetId { get; set; }
 }

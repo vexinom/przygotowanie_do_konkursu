@@ -6,6 +6,6 @@ namespace Backend.Services;
 public interface ISolvingService
 {
     Task<ProblemToSolveDto?> GetNextProblem(ClaimsPrincipal principal);
-    Task<ProblemToSolveDto?> GetNextProblemInContest(ClaimsPrincipal principal, Guid contestId);
+    Task<ProblemToSolveDto?> GetNextProblemInProblemSet(ClaimsPrincipal principal, Guid problemSetId);
     Task<AnswerResultDto> SubmitAnswer(ClaimsPrincipal principal, SubmitAnswerDto dto);
 }

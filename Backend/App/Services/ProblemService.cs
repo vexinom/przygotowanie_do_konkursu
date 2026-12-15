@@ -25,7 +25,7 @@ public class ProblemService : IProblemService
                 Id = p.Id,
                 Content = p.Content,
                 AnswersCount = p.Answers.Count(a => !a.IsDeleted),
-                ContestId = p.ContestId
+                ProblemSetId = p.ProblemSetId
             })
             .ToListAsync();
     }
@@ -47,7 +47,7 @@ public class ProblemService : IProblemService
                         IsCorrect = a.IsCorrect
                     })
                     .ToList(),
-                ContestId = p.ContestId
+                ProblemSetId = p.ProblemSetId
             })
             .FirstOrDefaultAsync()
             ?? throw new KeyNotFoundException("Problem not found.");
@@ -68,7 +68,7 @@ public class ProblemService : IProblemService
         {
             Content = dto.Content,
             IsDeleted = false,
-            ContestId = dto.ContestId,
+            ProblemSetId = dto.ProblemSetId,
             Answers = dto.Answers.Select(a => new Answer
             {
                 Content = a.Content,
@@ -84,7 +84,7 @@ public class ProblemService : IProblemService
         {
             Id = problem.Id,
             Content = problem.Content,
-            ContestId = problem.ContestId,
+            ProblemSetId = problem.ProblemSetId,
             Answers = problem.Answers
                 .Where(a => !a.IsDeleted)
                 .Select(a => new AnswerDto
@@ -114,7 +114,7 @@ public class ProblemService : IProblemService
         }
 
         problem.Content = dto.Content; //aktalizacja polecenia
-        problem.ContestId = dto.ContestId;
+        problem.ProblemSetId = dto.ProblemSetId;
 
         var existingAnswers = problem.Answers
             .Where(a => !a.IsDeleted)
@@ -169,7 +169,7 @@ public class ProblemService : IProblemService
         {
             Id = problem.Id,
             Content = problem.Content,
-            ContestId = problem.ContestId,
+            ProblemSetId = problem.ProblemSetId,
             Answers = problem.Answers
                 .Where(a => !a.IsDeleted)
                 .Select(a => new AnswerDto

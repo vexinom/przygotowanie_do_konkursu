@@ -37,29 +37,29 @@ public class UserProgressController : ControllerBase
     // [HttpGet("{id}")]
     // public async Task<ActionResult<ProblemProgressDto>> GetById(Guid id)
     // {
-    //     var contest = await _service.GetById(id);
+    //     var problemSet = await _service.GetById(id);
 
-    //     if (contest is null)
+    //     if (problemSet is null)
     //         return NotFound();
 
-    //     return Ok(contest);
+    //     return Ok(problemSet);
     // }
     // [HttpGet("{from_date}/{to_date}")]
     // public async Task<ActionResult<ProblemProgressDto>> FilterList(DateTime from_date, DateTime to_date, [FromQuery] List<SolveState>? states)
     // {
-    //     var contest = await _service.GetAll();
+    //     var problemSet = await _service.GetAll();
 
-    //     if (contest is null)
+    //     if (problemSet is null)
     //         return NotFound();
 
     //     if (states != null && states.Any())
     //     {
-    //         return Ok(contest.Where(c => c.LastInteractionTime > from_date && c.LastInteractionTime < to_date && states.Contains(c.State))
+    //         return Ok(problemSet.Where(c => c.LastInteractionTime > from_date && c.LastInteractionTime < to_date && states.Contains(c.State))
     //             .ToList());
 
     //     }
 
-    //     return Ok(contest.Where(c => c.LastInteractionTime > from_date && c.LastInteractionTime < to_date)
+    //     return Ok(problemSet.Where(c => c.LastInteractionTime > from_date && c.LastInteractionTime < to_date)
     //         .ToList());
     // }
 

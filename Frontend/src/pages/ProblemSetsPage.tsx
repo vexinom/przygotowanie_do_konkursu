@@ -1,10 +1,10 @@
-import { useContest } from "../hooks/useContest"
+import { useProblemSet } from "../hooks/useProblemSet"
 
-import { ContestList } from "../components/ContestList";
+import { ProblemSetList } from "../components/ProblemSetList";
 import SearchBar from "../components/SearchBar";
 
-export default function ContestsPage() {
-    const { isError, error, data, isLoading } = useContest();
+export default function ProblemSetsPage() {
+    const { isError, error, data, isLoading } = useProblemSet();
 
     if (isLoading) return (<h1>Loading in progress.</h1>)
     if (isError) return (<h1>Unexpected error ocurred. Error: {error.message}</h1>)
@@ -14,7 +14,7 @@ export default function ContestsPage() {
         <>
             <div>
                 <h1 className="text-center text-white text-xl font-semibold">My classes</h1>
-                <SearchBar 
+                <SearchBar
                     onSearch={(value: string) => {
                         console.log(value)
                     }}
@@ -24,7 +24,7 @@ export default function ContestsPage() {
                 />
             </div>
             <div className="">
-                <ContestList />
+                <ProblemSetList />
             </div>
         </>
     )
