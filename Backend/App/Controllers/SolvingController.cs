@@ -10,9 +10,9 @@ namespace Backend.Controllers;
 [Authorize]
 public class SolvingController : ControllerBase
 {
-    private readonly ISolvingService _solvingService;
+    private readonly SolvingService _solvingService;
 
-    public SolvingController(ISolvingService solvingService)
+    public SolvingController(SolvingService solvingService)
         => _solvingService = solvingService;
 
 

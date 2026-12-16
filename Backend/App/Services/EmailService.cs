@@ -6,7 +6,7 @@ using FluentEmail.Core;
 
 namespace Backend.Services;
 
-public class EmailService : IEmailService
+public class EmailService
 {
     private readonly IFluentEmail _email;
 

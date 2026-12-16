@@ -119,6 +119,25 @@ public async Task<List<UserDto>> GetAllUsers()
 
     return userDtos;
 }
+
+    public async Task<UserDto?> GetUser(Guid userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user == null)
+            return null;
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return new UserDto
+        {
+            Id = user.Id,
+            Email = user.Email!,
+            UserName = user.UserName!,
+            Roles = roles.ToList(),
+            EmalConfirmed = user.EmailConfirmed
+        };
+    }
+
     public async Task<IEnumerable<PendingRequestDto>> GetAllPending()
     {
         return await _context.Requests

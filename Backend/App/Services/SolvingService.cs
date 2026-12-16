@@ -6,16 +6,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Services;
 
-public class SolvingService : ISolvingService
+public class SolvingService
 {
     private readonly AppDbContext _context;
     private readonly ProblemSelectorFactory _selectorFactory;
-    private readonly IUserProgressService _progressService;
+    private readonly UserProgressService _progressService;
 
     public SolvingService(
         AppDbContext context,
         ProblemSelectorFactory selectorFactory,
-        IUserProgressService progressService)
+        UserProgressService progressService)
     {
         _context = context;
         _selectorFactory = selectorFactory;

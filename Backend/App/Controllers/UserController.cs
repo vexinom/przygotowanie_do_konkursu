@@ -61,6 +61,15 @@ public class UserController : ControllerBase
     [HttpGet("users")]
     public async Task<ActionResult<List<UserDto>>> GetAllUsers()
         => Ok(await _userService.GetAllUsers());
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpGet("users/{userId:guid}")]
+    public async Task<ActionResult<UserDto>> GetUser(Guid userId)
+    {
+        var user = await _userService.GetUser(userId);
+        return user is null ? NotFound() : Ok(user);
+    }
+
     [Authorize(Roles = Roles.Admin)]
     [HttpPut("users/{userId:guid}/role")]
     public async Task<IActionResult> ChangeUserRole(

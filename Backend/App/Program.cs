@@ -21,12 +21,12 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 //dodawnie kontrolerów i serwisów
 builder.Services.AddControllers();
 builder.Services.AddScoped<ProblemSetService>();
-builder.Services.AddScoped<IProblemService, ProblemService>();
-builder.Services.AddScoped<IUserProgressService, UserProgressService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<ProblemService>();
+builder.Services.AddScoped<UserProgressService>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<EmailService>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddScoped<ISolvingService, SolvingService>();
+builder.Services.AddScoped<SolvingService>();
 builder.Services.AddScoped<RandomProblemSelector>();
 builder.Services.AddScoped<SpacedRepetitionSelector>();
 builder.Services.AddScoped<ProblemSelectorFactory>();

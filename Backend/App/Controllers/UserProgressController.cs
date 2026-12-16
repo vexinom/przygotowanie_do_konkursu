@@ -11,9 +11,9 @@ namespace Backend.Controllers;
 [Authorize]
 public class UserProgressController : ControllerBase
 {
-    private readonly IUserProgressService _progressService;
+    private readonly UserProgressService _progressService;
 
-    public UserProgressController(IUserProgressService progressService)
+    public UserProgressController(UserProgressService progressService)
     {
         _progressService = progressService;
     }

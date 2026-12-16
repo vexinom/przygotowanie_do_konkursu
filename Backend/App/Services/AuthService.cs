@@ -8,19 +8,19 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace Backend.Services;
 
-public class AuthService : IAuthService
+public class AuthService
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
     private readonly AppDbContext _context;
-    private readonly IEmailService _emailService;
+    private readonly EmailService _emailService;
     private readonly IConfiguration _configuration;
 
     public AuthService(
         UserManager<AppUser> userManager,
         SignInManager<AppUser> signInManager,
         AppDbContext context,
-        IEmailService emailService,
+        EmailService emailService,
         IConfiguration configuration)
     {
         _userManager = userManager;

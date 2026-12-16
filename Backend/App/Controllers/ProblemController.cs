@@ -9,9 +9,9 @@ namespace Backend.Controllers;
 [Route("api/[controller]")]
 public class ProblemController : ControllerBase
 {
-    private readonly IProblemService _service;
+    private readonly ProblemService _service;
 
-    public ProblemController(IProblemService service)
+    public ProblemController(ProblemService service)
     {
         _service = service;
     }

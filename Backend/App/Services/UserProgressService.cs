@@ -10,7 +10,7 @@ using Backend.Exceptions;
 
 namespace Backend.Services;
 
-public class UserProgressService : IUserProgressService
+public class UserProgressService
 {
     private readonly AppDbContext _context;
     private readonly IMapper _mapper;

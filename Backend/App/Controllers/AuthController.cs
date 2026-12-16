@@ -10,9 +10,9 @@ namespace Backend.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly IAuthService _service;
+    private readonly AuthService _service;
     
-    public AuthController(IAuthService service)
+    public AuthController(AuthService service)
     {
         _service = service;
     }

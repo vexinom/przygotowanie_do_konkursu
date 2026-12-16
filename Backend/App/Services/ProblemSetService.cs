@@ -11,11 +11,11 @@ namespace Backend.Services;
 public class ProblemSetService 
 {
     private readonly AppDbContext _context;
-    private readonly IProblemService _problemService;
+    private readonly ProblemService _problemService;
 
     public ProblemSetService(
         AppDbContext context,
-        IProblemService problemService)
+        ProblemService problemService)
     {
         _context = context;
         _problemService = problemService;

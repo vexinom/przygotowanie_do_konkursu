@@ -8,7 +8,7 @@ using Backend.Data;
 
 namespace Backend.Services;
 
-public class ProblemService : IProblemService
+public class ProblemService
 {
     private readonly AppDbContext _context;
 

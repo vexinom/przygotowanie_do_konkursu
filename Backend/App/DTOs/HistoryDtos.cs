@@ -14,3 +14,10 @@ public class HistoryEntryDto
 
     public DateTime? FirstSolvedAt { get; set; }
 }
+
+public class HistoryFilterDto
+{
+    public DateTime? FromDate { get; set; }
+    public DateTime? ToDate { get; set; }
+    public bool? IsCorrect { get; set; }
+}
