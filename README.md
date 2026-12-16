@@ -8,18 +8,19 @@ Autorstwa:
 --- 
 
 ## Nowości:
-* dodano schemat backendu 
-* dodano działające API dla problemów matematycznych 
-* **dodano działąjące API dla konkursów** oraz lekkie poprawki porzedniego
+- Nauczyciel może utworzyć zadanie bez zestawu i wykorzystać je w wielu zestawach. Do własnego zestawu może wybrać zadania publiczne i własne.
+- Listy zadań i zestawów można przeszukiwać (`Search`) i ograniczyć do własnych materiałów (`OwnedByMe`). Dla zestawów dodano filtr `PublicOnly`, a dla zadań filtr `ProblemSetId`.
+- Właściciel grupy może przypinać i odpinać własne lub publiczne zestawy do ćwiczeń. Członkowie grupy pobierają ich listę przez `GET /api/groups/{groupId}/problem-sets`.
+- Właściciel grupy może też zadać zestaw z terminem wykonania (`Assignment`) bez przypinania go do ćwiczeń. API obsługuje tworzenie, edycję, usuwanie i przeglądanie takich prac. Termin jest zapisywany, ale aplikacja jeszcze go nie egzekwuje podczas rozwiązywania.
 
-* dodano schemat frontendu
-* skonfigurowano łączenie aplikacji frontendu z API
 
-* dodano opcję logowania użytkowników po stronie backendu
-* **dodano możliwość zmiany i resetu hasła przez email** oraz potwierdzanie adresu email
-* zmieniono model wpisów historii
-* dodano seeder wstawiający przykładowe dane do bazy przy starcie 
-* dodano grupy
+* na razie nie ma weryfikacji rozwiązania "assignmentu"
+
+### Zmiany techniczne
+
+- W danych zadania pole `problemSetId` zastąpiono tablicą `problemSetIds`. Zaktualizowano frontend i dodano w nim metodę `GroupService.getProblemSets()`. **(zmiany na frontendzie dotyczą jedynie zmian contest -> problemSets)**
+- Dodano migracje `AddAssignments` i `ProblemSetManyToMany`.
+- zmieniono konkurs na ProblemSet
 
 
 ## Co zainstalować:

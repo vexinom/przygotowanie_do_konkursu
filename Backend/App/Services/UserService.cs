@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Backend.Extensions;
 using Backend.Data;
 using Backend.DTOs;
 using Backend.Models;
@@ -30,9 +32,11 @@ public class UserService
     }
 
     public async Task<bool> RequestRoleAsync(
-        Guid userId,
+        ClaimsPrincipal principal,
         string requestedRole)
     {
+        var userId = principal.GetUserId();
+
         if (!RequestableRoles.Contains(requestedRole))
             return false;
 
@@ -73,8 +77,10 @@ public class UserService
     }
 
     public async Task<IdentityResult> RemoveAccountAsync(
-        Guid userId)
+        ClaimsPrincipal principal)
     {
+        var userId = principal.GetUserId();
+
         var user = await _userManager.FindByIdAsync(
             userId.ToString());
 
@@ -219,8 +225,10 @@ public async Task<List<UserDto>> GetAllUsers()
 
     public async Task<IdentityResult> DeleteUserAsync(
         Guid userId,
-        Guid currentAdminId)
+        ClaimsPrincipal principal)
     {
+        var currentAdminId = principal.GetUserId();
+
         var user = await _userManager.FindByIdAsync(
             userId.ToString());
 

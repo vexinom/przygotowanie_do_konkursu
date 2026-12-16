@@ -1,10 +1,10 @@
-import type { ContestCardProps } from "../types/ContestCardProps";
+import type { ProblemSetCardProps } from "../types/ProblemSetCardProps";
 
-export function ContestCard({
-  contest,
+export function ProblemSetCard({
+  problemSet,
   image,
   onClick,
-}: ContestCardProps) {
+}: ProblemSetCardProps) {
   return (
     <div
       onClick={onClick}
@@ -17,7 +17,7 @@ export function ContestCard({
       <div className="h-60 w-full overflow-hidden">
         <img
           src={image}
-          alt={`${contest.name} banner`}
+          alt={`${problemSet.name} banner`}
           className="w-full object-cover
             transition-transform duration-300
             group-hover:scale-105"
@@ -28,12 +28,12 @@ export function ContestCard({
       <div className="min-h-30 px-4 py-4">
         <h2 className="text-2xl font-bold tracking-tight
           text-white">
-          {contest.name}
+          {problemSet.name}
         </h2>
 
         <p className="mt-3 px-2 text-lg leading-relaxed
           text-white/80">
-          {contest.description}
+          {problemSet.description}
         </p>
       </div>
     </div>

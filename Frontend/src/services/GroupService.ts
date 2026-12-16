@@ -1,3 +1,4 @@
+import type { ProblemSetDto } from "../types/ProblemSet.ts";
 import { apiDelete, apiGet, apiPost } from "./api.ts";
 import type { CreateGroupDto, GroupDetailsDto, GroupDto } from "../types/Group.ts";
 
@@ -7,6 +8,8 @@ export const GroupService = {
 
     // GET /api/groups/{groupId}
     getGroup: (groupId: string) => apiGet<GroupDetailsDto>(`/groups/${groupId}`),
+
+    getProblemSets: (groupId: string) => apiGet<ProblemSetDto[]>(`/groups/${groupId}/problem-sets`),
 
     // POST /api/groups
     createGroup: async (body: CreateGroupDto): Promise<GroupDto> => {

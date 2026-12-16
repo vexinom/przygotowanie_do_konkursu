@@ -131,7 +131,7 @@ Przykłady:
 Przykład:
 
 ```tsx
-const { data, isLoading, isError } = useContest();
+const { data, isLoading, isError } = useProblemSet();
 ```
 
 ### `src/layouts/`
@@ -189,7 +189,7 @@ Zawiera moduły odpowiedzialne za komunikację z zewnętrznymi usługami, przede
 - Wspólna obsługa żądań.
 - Wspólne nagłówki i obsługa błędów.
 
-**`ContestService.ts`**
+**`ProblemSetService.ts`**
 
 - Operacje API związane z konkursami.
 - Pobieranie danych konkursowych.
@@ -203,7 +203,7 @@ Warstwa serwisów powinna odpowiadać za komunikację z backendem, zamiast umies
 Zawiera współdzielone typy i interfejsy TypeScript.
 
 Przykłady:
-- Contest.
+- ProblemSet.
 - Config.
 - Typy odpowiedzi API.
 - Modele żądań i odpowiedzi.
@@ -230,10 +230,10 @@ Typowy przepływ danych podczas pobierania informacji o konkursie wygląda nast�
 ScrollPage.tsx
      |
      v
-useContest.ts
+useProblemSet.ts
      |
      v
-ContestService.ts
+ProblemSetService.ts
      |
      v
 api.ts
@@ -248,8 +248,8 @@ Baza danych
 ### Odpowiedzialność poszczególnych elementów
 
 1. **ScrollPage.tsx** – wyświetla informacje związane z konkursem.
-2. **useContest.ts** – zarządza zapytaniem i udostępnia komponentom React jego stan oraz pobrane dane.
-3. **ContestService.ts** – definiuje operacje API związane z konkursami.
+2. **useProblemSet.ts** – zarządza zapytaniem i udostępnia komponentom React jego stan oraz pobrane dane.
+3. **ProblemSetService.ts** – definiuje operacje API związane z konkursami.
 4. **api.ts** – odpowiada za komunikację HTTP.
 5. **Backend ASP.NET Core** – przetwarza żądania i komunikuje się z bazą danych.
 

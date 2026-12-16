@@ -9,7 +9,7 @@ interface ReviewRequest {
 }
 
 interface RequestRole {
-    requestedRole: ""
+    requestedRole: string
 }
 
 export type { RoleRequest, ReviewRequest, RequestRole }

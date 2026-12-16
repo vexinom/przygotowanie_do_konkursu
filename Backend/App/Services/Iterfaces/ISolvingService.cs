@@ -5,7 +5,8 @@ namespace Backend.Services;
 
 public interface ISolvingService
 {
-    Task<ProblemToSolveDto?> GetNextProblem(ClaimsPrincipal principal);
-    Task<ProblemToSolveDto?> GetNextProblemInContest(ClaimsPrincipal principal, Guid contestId);
+    Task<ProblemToSolveDto?> GetNextProblem(
+        ClaimsPrincipal principal, Guid? problemSetId = null, bool onlyUnsolved = false,
+        SelectionMode selectionMode = SelectionMode.Random);
     Task<AnswerResultDto> SubmitAnswer(ClaimsPrincipal principal, SubmitAnswerDto dto);
 }

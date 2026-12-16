@@ -9,52 +9,44 @@ namespace Backend.Services;
 public class SolvingService : ISolvingService
 {
     private readonly AppDbContext _context;
-    private readonly IProblemSelector _selector;
+    private readonly ProblemSelectorFactory _selectorFactory;
     private readonly IUserProgressService _progressService;
 
     public SolvingService(
         AppDbContext context,
-        IProblemSelector selector,
+        ProblemSelectorFactory selectorFactory,
         IUserProgressService progressService)
     {
         _context = context;
-        _selector = selector;
+        _selectorFactory = selectorFactory;
         _progressService = progressService;
     }
 
-    public async Task<ProblemToSolveDto?> GetNextProblem(ClaimsPrincipal principal)
+    public async Task<ProblemToSolveDto?> GetNextProblem(
+        ClaimsPrincipal principal, Guid? problemSetId = null, bool onlyUnsolved = false,
+        SelectionMode selectionMode = SelectionMode.Random)
     {
         var userId = principal.GetUserId();
+        if (problemSetId is Guid setId && !await _context.SolvableSetIds(userId).ContainsAsync(setId))
+            throw new KeyNotFoundException("Problem set not found");
 
-        var problemId = await _selector.SelectNextProblemId(userId);
-        if (problemId is null)
-            return null;
-
-        return await _context.Problems
-            .Where(p => p.Id == problemId && !p.IsDeleted)
-            .Select(p => new ProblemToSolveDto
-            {
-                Id = p.Id,
-                Content = p.Content,
-                Answers = p.Answers
-                    .Where(a => !a.IsDeleted)
-                    .Select(a => new AnswerOptionDto { Id = a.Id, Content = a.Content })
-                    .ToList()
-            })
-            .FirstOrDefaultAsync();
+        var problems = _context.SolvableProblems(userId, problemSetId, onlyUnsolved);
+        var selector = _selectorFactory.GetSelector(selectionMode);
+        return await GetProblemToSolve(selector.Select(problems), userId);
     }
 
-    public async Task<ProblemToSolveDto?> GetNextProblemInContest(ClaimsPrincipal principal, Guid contestId)
+    private Task<ProblemToSolveDto?> GetProblemToSolve(IQueryable<Backend.Models.Problem> problems, Guid userId)
     {
-        var userId = principal.GetUserId();
-
-        return await _context.Problems
-            .Where(p => p.ContestId == contestId && !p.IsDeleted)
-            .OrderBy(p => EF.Functions.Random())
+        var setIds = _context.SolvableSetIds(userId);
+        return problems
             .Select(p => new ProblemToSolveDto
             {
                 Id = p.Id,
                 Content = p.Content,
+                ProblemSetIds = p.ProblemSets
+                    .Where(s => setIds.Contains(s.Id))
+                    .Select(s => s.Id)
+                    .ToList(),
 
                 Answers = p.Answers
                     .Where(a => !a.IsDeleted)
@@ -68,11 +60,10 @@ public class SolvingService : ISolvingService
     {
         var userId = principal.GetUserId();
 
-        var correctIds = await _context.Answers
-            .Where(a => a.ProblemId == dto.ProblemId
-                        && !a.IsDeleted
-                        && a.IsCorrect
-                        && !a.Problem.IsDeleted)
+        var correctIds = await _context.SolvableProblems(userId)
+            .Where(p => p.Id == dto.ProblemId)
+            .SelectMany(p => p.Answers)
+            .Where(a => !a.IsDeleted && a.IsCorrect)
             .Select(a => a.Id)
             .ToListAsync();
 

@@ -6,9 +6,9 @@ public class Problem
     public string Content { get; set;} = string.Empty;
     public bool IsDeleted { get; set; } = false;
     
-    
-    public Guid? ContestId { get; set; }
-    public Contest? Contest { get; set; }
+    public ICollection<ProblemSet> ProblemSets { get; set; } = new List<ProblemSet>();
+    public Guid? OwnerId { get; set; }
+    public AppUser? Owner { get; set; }
 
     
     public ICollection<Answer> Answers { get; set; } = new List<Answer>();

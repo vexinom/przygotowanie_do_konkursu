@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery} from "@tanstack/react-query";
 import { ProblemService } from "../services/ProblemService";
 import type { Solution } from "../types/Solution"; // adjust path
 import type { SolutionResult } from "../types/SolutionResult";

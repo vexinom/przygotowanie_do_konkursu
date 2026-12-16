@@ -1,0 +1,78 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - base_frontend
+      - dev
+      - experimental
+      - fixes
+      - frontend
+  pull_request:
+    branches:
+      - main
+      - base_frontend
+      - dev
+      - experimental
+      - fixes
+      - frontend
+
+jobs:
+  build-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Frontend
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: frontend-dist
+          path: Frontend/dist
+
+  build-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Backend/App
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - run: dotnet build --no-restore --configuration Release
+      - run: dotnet publish --no-build --configuration Release -o ./publish
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: backend-publish
+          path: Backend/App/publish
+
+  cd:
+    name: CD (Release Package)
+    needs: [build-frontend, build-backend]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: ./release/frontend
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-publish
+          path: ./release/backend
+      - run: echo "Paczki frontendu i backendu gotowe do pobrania / wdrożenia."

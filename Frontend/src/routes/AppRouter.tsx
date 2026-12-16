@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 
 import DefaultLayout from "../layouts/DefaultLayout.tsx";
 import HomePage from "../pages/HomePage.tsx";
-import ContestsPage from "../pages/ContestsPage.tsx";
+import ProblemSetsPage from "../pages/ProblemSetsPage.tsx";
 
 import AuthLayout from "../layouts/AuthLayout.tsx";
 import LoginPage from "../pages/LoginPage.tsx";
@@ -16,7 +16,7 @@ import InformationLayout from "../layouts/InformationLayout.tsx";
 import ConfirmEmailPage from "../pages/ConfirmEmailPage.tsx";
 import AboutPage from "../pages/AboutPage.tsx";
 import MePage from "../pages/MePage.tsx";
-import ScrollContestPage from "../pages/ScrollContestPage.tsx";
+import ScrollProblemSetPage from "../pages/ScrollProblemSetPage.tsx";
 import RoleRoute from "./RoleRoute.tsx";
 import AdminLayout from "../layouts/AdminLayout.tsx";
 import UsersPage from "../pages/UsersPage.tsx";
@@ -55,8 +55,8 @@ export default function AppRouter() {
                 }}/> }> 
                     <Route index element={<HomePage />}></Route>
                     <Route path="about" element={<AboutPage />}></Route>
-                    <Route path="contests" element={<ContestsPage />}></Route>
-                    <Route path="contests/:id" element={<ScrollContestPage />}></Route>
+                    <Route path="problemSets" element={<ProblemSetsPage />}></Route>
+                    <Route path="problemSets/:id" element={<ScrollProblemSetPage />}></Route>
                     <Route path="me" element={<MePage />}></Route>
 
                     <Route 

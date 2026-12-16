@@ -20,17 +20,20 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 
 //dodawnie kontrolerów i serwisów
 builder.Services.AddControllers();
-builder.Services.AddScoped<IContestService, ContestService>();
+builder.Services.AddScoped<ProblemSetService>();
 builder.Services.AddScoped<IProblemService, ProblemService>();
 builder.Services.AddScoped<IUserProgressService, UserProgressService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<ISolvingService, SolvingService>();
-builder.Services.AddScoped<IProblemSelector, RandomProblemSelector>();
+builder.Services.AddScoped<RandomProblemSelector>();
+builder.Services.AddScoped<SpacedRepetitionSelector>();
+builder.Services.AddScoped<ProblemSelectorFactory>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<BugReportService>();
+builder.Services.AddScoped<AssignmentService>();
 
 builder.Services.AddProblemDetails(); //do struktury zwracanych błędów https
 builder.Services.AddOpenApi();

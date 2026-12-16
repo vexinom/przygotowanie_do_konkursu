@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Backend.DTOs;
 using Backend.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -21,14 +20,8 @@ public class BugReportController : ControllerBase
     public async Task<IActionResult> CreateBugReport(
         [FromBody] CreateBugReportDto request)
     {
-        var userIdString =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!Guid.TryParse(userIdString, out var userId))
-            return Unauthorized();
-
         var reportId = await _bugReportService.ReportBugAsync(
-            userId,
+            User,
             request.Title,
             request.Description);
 

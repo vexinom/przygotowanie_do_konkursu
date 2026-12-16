@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProblemCard from "../components/ProblemCard";
 import { useRandomProblem, useSubmitSolution } from "../hooks/useProblem";
 import { getErrorMessage } from "../services/api";
@@ -12,11 +12,12 @@ interface FeedItem {
     result?: SolutionResult;
 }
 
-export default function ScrollContestPage() {
+export default function ScrollProblemSetPage() {
     const { data: firstProblem, isPending, isError, error } = useRandomProblem();
     const submit = useSubmitSolution();
     const [items, setItems] = useState<FeedItem[]>([]);
     const [errorMessage, setErrorMessage] = useState<string>("");
+    const feedRef = useRef<HTMLDivElement>(null);
 
     // Seed the feed with the first problem once it has loaded
     useEffect(() => {
@@ -32,6 +33,13 @@ export default function ScrollContestPage() {
                 i === index ? { ...item, ...patch } : item
             )
         );
+    }
+
+    function scrollBySlide(direction: -1 | 1): void {
+        const el = feedRef.current;
+        if (!el) return;
+        const step = el.clientHeight + 16; // card height + gap-4 (16px)
+        el.scrollBy({ top: direction * step, behavior: "smooth" });
     }
 
     async function handleSelect(index: number, answerId: string): Promise<void> {
@@ -84,7 +92,10 @@ export default function ScrollContestPage() {
             )}
 
             {/* TikTok-style feed: one card per screen, snaps on scroll */}
-            <div className="flex min-h-0 flex-1 snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+                ref={feedRef}
+                className="flex min-h-0 flex-1 snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
                 {items.map((item: FeedItem, index: number) => (
                     <div
                         key={`${index}-${item.problem.id}`}
@@ -93,11 +104,17 @@ export default function ScrollContestPage() {
                         <ProblemCard
                             problem={item.problem}
                             // adjust to the fields your Problem type has
-                            breadcrumb={item.problem.contestId}
+                            breadcrumb={item.problem.problemSetIds.join(" › ")}
                             selectedAnswerId={item.selectedAnswerId}
                             result={item.result}
                             disabled={item.selectedAnswerId !== undefined}
                             onSelect={(answerId: string) => void handleSelect(index, answerId)}
+                            onScrollUp={index > 0 ? () => scrollBySlide(-1) : undefined}
+                            onScrollDown={
+                                index < items.length - 1
+                                    ? () => scrollBySlide(1)
+                                    : undefined
+                            }
                         />
                     </div>
                 ))}

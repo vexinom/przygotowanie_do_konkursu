@@ -1,4 +1,5 @@
-
+using System.Security.Claims;
+using Backend.Extensions;
 using Backend.Data;
 using Backend.Models;
 using Microsoft.AspNetCore.Identity;
@@ -18,10 +19,12 @@ public class BugReportService
     }
 
     public async Task<Guid?> ReportBugAsync(
-        Guid userId,
+        ClaimsPrincipal principal,
         string title,
         string description)
     {
+        var userId = principal.GetUserId();
+
         var user = await _userManager.FindByIdAsync(
             userId.ToString());
 
