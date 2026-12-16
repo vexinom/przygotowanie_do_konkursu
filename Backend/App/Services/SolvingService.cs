@@ -9,44 +9,33 @@ namespace Backend.Services;
 public class SolvingService : ISolvingService
 {
     private readonly AppDbContext _context;
-    private readonly IProblemSelector _selector;
+    private readonly ProblemSelectorFactory _selectorFactory;
     private readonly IUserProgressService _progressService;
 
     public SolvingService(
         AppDbContext context,
-        IProblemSelector selector,
+        ProblemSelectorFactory selectorFactory,
         IUserProgressService progressService)
     {
         _context = context;
-        _selector = selector;
+        _selectorFactory = selectorFactory;
         _progressService = progressService;
     }
 
-    public async Task<ProblemToSolveDto?> GetNextProblem(ClaimsPrincipal principal)
+    public async Task<ProblemToSolveDto?> GetNextProblem(
+        ClaimsPrincipal principal, Guid? problemSetId = null, bool onlyUnsolved = false,
+        SelectionMode selectionMode = SelectionMode.Random)
     {
         var userId = principal.GetUserId();
-
-        var problemId = await _selector.SelectNextProblemId(userId);
-        if (problemId is null)
-            return null;
-
-        return await GetProblem(_context.SolvableProblems(userId).Where(p => p.Id == problemId), userId);
-    }
-
-    public async Task<ProblemToSolveDto?> GetNextProblemInProblemSet(ClaimsPrincipal principal, Guid problemSetId)
-    {
-        var userId = principal.GetUserId();
-
-        if (!await _context.SolvableSetIds(userId).ContainsAsync(problemSetId))
+        if (problemSetId is Guid setId && !await _context.SolvableSetIds(userId).ContainsAsync(setId))
             throw new KeyNotFoundException("Problem set not found");
 
-        var problems = _context.Problems
-            .Where(p => !p.IsDeleted && p.ProblemSets.Any(s => s.Id == problemSetId))
-            .OrderBy(p => EF.Functions.Random());
-        return await GetProblem(problems, userId);
+        var problems = _context.SolvableProblems(userId, problemSetId, onlyUnsolved);
+        var selector = _selectorFactory.GetSelector(selectionMode);
+        return await GetProblemToSolve(selector.Select(problems), userId);
     }
 
-    private Task<ProblemToSolveDto?> GetProblem(IQueryable<Backend.Models.Problem> problems, Guid userId)
+    private Task<ProblemToSolveDto?> GetProblemToSolve(IQueryable<Backend.Models.Problem> problems, Guid userId)
     {
         var setIds = _context.SolvableSetIds(userId);
         return problems

@@ -3,7 +3,7 @@ using Backend.Models;
 
 namespace Backend.Services;
 
-internal static class SolvingQueries
+internal static class SolvingQueries // rozszerzenie context - filtrowanie dostępnych zadań
 {
     internal static IQueryable<Guid> SolvableSetIds(this AppDbContext context, Guid userId)
     {
@@ -15,10 +15,22 @@ internal static class SolvingQueries
             .Select(s => s.Id);
     }
 
-    internal static IQueryable<Problem> SolvableProblems(this AppDbContext context, Guid userId)
+    internal static IQueryable<Problem> SolvableProblems(
+        this AppDbContext context, Guid userId, Guid? problemSetId = null, bool onlyUnsolved = false)
     {
         var setIds = context.SolvableSetIds(userId);
-        return context.Problems.Where(p => !p.IsDeleted &&
-            (p.OwnerId == null || p.OwnerId == userId || p.ProblemSets.Any(s => setIds.Contains(s.Id))));
+        var problems = context.Problems.Where(p => !p.IsDeleted);
+
+        if (problemSetId is Guid setId) // filtr po zestawach
+            problems = problems.Where(p => p.ProblemSets.Any(s => s.Id == setId && setIds.Contains(s.Id)));
+        else
+            problems = problems.Where(p => p.OwnerId == null || p.OwnerId == userId ||
+                p.ProblemSets.Any(s => setIds.Contains(s.Id)));
+
+        if (onlyUnsolved) // filtr po nierozwiązanych
+            problems = problems.Where(p => !context.History.Any(h =>
+                h.UserId == userId && h.ProblemId == p.Id && h.FirstSolvedAt != null));
+
+        return problems;
     }
 }

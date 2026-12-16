@@ -25,13 +25,14 @@ public class ApiExceptionHandler : IExceptionHandler
             ForbiddenAccessException    => (403, ex.Message),
             KeyNotFoundException        => (404, ex.Message),
             ValidationException         => (400, ex.Message),
+            SelectorNotImplementedException => (StatusCodes.Status501NotImplemented, ex.Message),
             EmailSendException          => (502, "Nie udało się wysłać wiadomości e-mail. Spróbuj ponownie później."),
             _                           => (0, "")
         };
 
         if (status == 0) return false;
 
-        if (status >= 500)
+        if (ex is EmailSendException)
             _logger.LogError(ex, "Błąd zewnętrznej usługi: {Message}", ex.Message);
 
         ctx.Response.StatusCode = status;
@@ -55,3 +56,5 @@ public class EmailSendException : Exception
 {
     public EmailSendException(string message) : base(message) { }
 }
+
+public class SelectorNotImplementedException(string message) : NotImplementedException(message);
