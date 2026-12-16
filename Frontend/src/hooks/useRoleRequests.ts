@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RoleRequestService, type NewRoleRequest } from "../services/RoleRequestService";
-import type { RoleRequest } from "../types/RoleRequest";
+import { RoleRequestService } from "../services/RoleRequestService";
+import type { RequestRole, RoleRequest } from "../types/RoleRequest";
 
 export const ROLE_REQUESTS_KEY = ["roleRequests"] as const;
 
@@ -15,8 +15,8 @@ export function useRoleRequests() {
 export function useRequestRole() {
     const queryClient = useQueryClient();
 
-    return useMutation<void, Error, NewRoleRequest>({
-        mutationFn: (body: NewRoleRequest) => RoleRequestService.requestRole(body),
+    return useMutation<void, Error, RequestRole>({
+        mutationFn: (body) => RoleRequestService.requestRole(body),
         onSuccess: () =>
             queryClient.invalidateQueries({ queryKey: ROLE_REQUESTS_KEY }),
     });

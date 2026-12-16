@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost, apiPut } from "./api.ts"
+import { apiDelete, apiGet } from "./api.ts"
 import type { User } from "../types/User.ts";
 
 export const UserService = {

@@ -15,7 +15,6 @@ export default function UsersPage() {
     const { data: users, isPending, isError, error } = useUsers();
     const deleteUser = useDeleteUser();
     const [query, setQuery] = useState<string>("");
-    const [deleted, setDeleted] = useState<boolean>(false);
     const [sortKey, setSortKey] = useState<SortKey>("userName");
 
     const visibleUsers: User[] = useMemo(() => {
@@ -103,10 +102,7 @@ export default function UsersPage() {
                                     <div className="flex justify-end">
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                deleteUser.mutate(user.id);
-                                                setDeleted((prev: boolean) => !prev);
-                                            }}
+                                            onClick={() => deleteUser.mutate(user.id)}
                                             className="rounded-xl border border-white/20 bg-[#7a1a3a] px-4 py-2 text-base font-bold hover:bg-[#8c2046]"
                                         >
                                             Usuń
