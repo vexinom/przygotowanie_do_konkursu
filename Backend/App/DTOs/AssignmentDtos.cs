@@ -70,3 +70,15 @@ public record AssignmentProgressDto(
     public bool IsCompleted => CompletedAt.HasValue;
     public bool CompletedLate => IsCompleted && SolvedLate > 0;
 }
+
+
+public class AssignmentReminderDto
+{
+    public string Title { get; set; } = null!;
+    public string? Description { get; set; }
+    public string GroupName { get; set; } = null!;
+    public DateTime DueDate { get; set; }
+    public int TotalProblems { get; set; }
+    public int SolvedProblems { get; set; }
+    public int RemainingProblems => Math.Max(0, TotalProblems - SolvedProblems);
+}
