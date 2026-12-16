@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Backend.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -16,43 +15,38 @@ public class AssignmentsController : ControllerBase
     public AssignmentsController(AssignmentService assignmentService)
         => _assignmentService = assignmentService;
 
-
-
-    private Guid CurrentUserId =>
-        Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
     [HttpPost("groups/{groupId:guid}/assignments")]
     public async Task<ActionResult<AssignmentDto>> Create(Guid groupId, CreateAssignmentDto dto)
     {
-        var assignment = await _assignmentService.Create(groupId, CurrentUserId, dto);
+        var assignment = await _assignmentService.Create(groupId, User, dto);
         return CreatedAtAction(nameof(Get), new { assignmentId = assignment.Id }, assignment);
     }
 
     [HttpGet("groups/{groupId:guid}/assignments")]
     public async Task<ActionResult<List<AssignmentDto>>> GetForGroup(Guid groupId)
-        => await _assignmentService.GetAllForGroup(groupId, CurrentUserId);
+        => await _assignmentService.GetAllForGroup(groupId, User);
 
     [HttpGet("assignments/{assignmentId:guid}")]
     public async Task<ActionResult<AssignmentDto>> Get(Guid assignmentId)
-        => await _assignmentService.GetById(assignmentId, CurrentUserId);
+        => await _assignmentService.GetById(assignmentId, User);
 
     [HttpGet("assignments/{assignmentId:guid}/progress")]
     public async Task<ActionResult<AssignmentProgressDto>> GetProgress(Guid assignmentId)
-        => await _assignmentService.GetProgress(assignmentId, CurrentUserId);
+        => await _assignmentService.GetProgress(assignmentId, User);
 
     [HttpGet("assignments/{assignmentId:guid}/results")]
     [Authorize(Roles = "Teacher,Admin")]
     public async Task<ActionResult<List<AssignmentProgressDto>>> GetResults(Guid assignmentId)
-        => await _assignmentService.GetResults(assignmentId, CurrentUserId);
+        => await _assignmentService.GetResults(assignmentId, User);
 
     [HttpPut("assignments/{assignmentId:guid}")]
     public async Task<ActionResult<AssignmentDto>> Update(Guid assignmentId, UpdateAssignmentDto dto)
-        => await _assignmentService.Update(assignmentId, CurrentUserId, dto);
+        => await _assignmentService.Update(assignmentId, User, dto);
 
     [HttpDelete("assignments/{assignmentId:guid}")]
     public async Task<IActionResult> Delete(Guid assignmentId)
     {
-        await _assignmentService.Delete(assignmentId, CurrentUserId);
+        await _assignmentService.Delete(assignmentId, User);
         return NoContent();
     }
 }

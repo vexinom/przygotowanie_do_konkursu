@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Backend.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Backend.Data;
 using Backend.DTOs;
@@ -13,8 +15,10 @@ public class GroupService
     public GroupService(AppDbContext context) => _context = context;
 
 
-    public async Task<GroupDto> Create(Guid ownerId, CreateGroupDto dto)
+    public async Task<GroupDto> Create(ClaimsPrincipal principal, CreateGroupDto dto)
     {
+        var ownerId = principal.GetUserId();
+
         var owner = await _context.Users.FindAsync(ownerId)
             ?? throw new KeyNotFoundException("User not found");
 
@@ -40,8 +44,10 @@ public class GroupService
     private IQueryable<Group> GroupsForMember(Guid userId) =>
         _context.Groups.AsNoTracking().Where(g => g.Users.Any(u => u.Id == userId));
 
-    public async Task<List<GroupDto>> GetMyGroups(Guid userId)
+    public async Task<List<GroupDto>> GetMyGroups(ClaimsPrincipal principal)
     {
+        var userId = principal.GetUserId();
+
         return await GroupsForMember(userId)
             .Select(g => new GroupDto
             {
@@ -53,8 +59,10 @@ public class GroupService
             .ToListAsync();
     }
 
-    public async Task<GroupDetailsDto> GetDetails(Guid groupId, Guid requesterId)
+    public async Task<GroupDetailsDto> GetDetails(Guid groupId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         return await GroupsForMember(requesterId)
             .Where(g => g.Id == groupId)
             .Select(g => new GroupDetailsDto
@@ -71,8 +79,10 @@ public class GroupService
             ?? throw new KeyNotFoundException("Group not found");
     }
 
-    public async Task AddUser(Guid groupId, Guid userId, Guid requesterId)
+    public async Task AddUser(Guid groupId, Guid userId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var group = await _context.Groups
             .Include(g => g.Users)
             .FirstOrDefaultAsync(g => g.Id == groupId)
@@ -90,8 +100,10 @@ public class GroupService
         await _context.SaveChangesAsync();
     }
 
-    public async Task RemoveUser(Guid groupId, Guid userId, Guid requesterId)
+    public async Task RemoveUser(Guid groupId, Guid userId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var group = await _context.Groups
             .Include(g => g.Users)
             .FirstOrDefaultAsync(g => g.Id == groupId)
@@ -110,8 +122,10 @@ public class GroupService
         await _context.SaveChangesAsync();
     }
 
-    public async Task Delete(Guid groupId, Guid requesterId)
+    public async Task Delete(Guid groupId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var group = await _context.Groups
             .FirstOrDefaultAsync(g => g.Id == groupId)
             ?? throw new KeyNotFoundException("Group not found");
@@ -123,8 +137,10 @@ public class GroupService
         await _context.SaveChangesAsync();
     }
 
-    public async Task<List<ProblemSetDto>> GetProblemSets(Guid groupId, Guid requesterId)
+    public async Task<List<ProblemSetDto>> GetProblemSets(Guid groupId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         return await GroupsForMember(requesterId)
             .Where(g => g.Id == groupId)
             .Select(g => g.ProblemSets
@@ -146,8 +162,10 @@ public class GroupService
             ?? throw new KeyNotFoundException("Group not found");
     }
 
-    public async Task AddProblemSet(Guid groupId, Guid problemSetId, Guid requesterId)
+    public async Task AddProblemSet(Guid groupId, Guid problemSetId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var group = await _context.Groups
             .Include(g => g.ProblemSets)
             .FirstOrDefaultAsync(g => g.Id == groupId)
@@ -168,8 +186,10 @@ public class GroupService
         await _context.SaveChangesAsync();
     }
 
-    public async Task RemoveProblemSet(Guid groupId, Guid problemSetId, Guid requesterId)
+    public async Task RemoveProblemSet(Guid groupId, Guid problemSetId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var group = await _context.Groups
             .Include(g => g.ProblemSets)
             .FirstOrDefaultAsync(g => g.Id == groupId)

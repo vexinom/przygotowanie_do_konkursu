@@ -5,7 +5,7 @@ using Backend.Data;
 using AutoMapper;
 using Backend.Models;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Identity;
+using Backend.Extensions;
 using Backend.Exceptions;
 
 namespace Backend.Services;
@@ -14,20 +14,17 @@ public class UserProgressService : IUserProgressService
 {
     private readonly AppDbContext _context;
     private readonly IMapper _mapper;
-    private readonly UserManager<AppUser> _userManager;
 
-    public UserProgressService(AppDbContext context, IMapper mapper, UserManager<AppUser> userManager)
+    public UserProgressService(AppDbContext context, IMapper mapper)
     {
         _context = context;
         _mapper = mapper;
-        _userManager = userManager;
     }
 
     public async Task<List<HistoryEntryDto>> GetUserHistory(
         ClaimsPrincipal principal, Guid? requestedUserId, HistoryFilterDto filter)
     {
-        var currentUserId = Guid.Parse(_userManager.GetUserId(principal)
-            ?? throw new UnauthorizedAccessException());
+        var currentUserId = principal.GetUserId();
 
         var targetUserId = requestedUserId ?? currentUserId;
 

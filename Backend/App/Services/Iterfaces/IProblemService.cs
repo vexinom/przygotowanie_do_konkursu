@@ -1,17 +1,18 @@
+using System.Security.Claims;
 using Backend.DTOs;
 
 namespace Backend.Services;
 
 public interface IProblemService
 {
-    Task<IEnumerable<ProblemSummaryDto>> GetAll(Guid userId, ProblemFilterDto filters);
+    Task<IEnumerable<ProblemSummaryDto>> GetAll(ClaimsPrincipal principal, ProblemFilterDto filters);
 
-    Task<ProblemDto?> GetById(Guid id);
+    Task<ProblemDto?> GetById(Guid id, ClaimsPrincipal principal);
 
-    Task<ProblemDto> Create(Guid ownerId, CreateProblemDto dto);
+    Task<ProblemDto> Create(ClaimsPrincipal principal, CreateProblemDto dto);
 
-    Task<ProblemDto> Update(Guid id, UpdateProblemDto dto, Guid userId, bool isAdmin);
+    Task<ProblemDto> Update(Guid id, UpdateProblemDto dto, ClaimsPrincipal principal);
 
-    Task Delete(Guid id, Guid userId);
+    Task Delete(Guid id, ClaimsPrincipal principal);
     Task<IEnumerable<ProblemSummaryDto>> GetAvaliable(Guid userId);
 }

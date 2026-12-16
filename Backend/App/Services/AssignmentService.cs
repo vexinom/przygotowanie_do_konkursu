@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Backend.Extensions;
 using Backend.Data;
 using Backend.DTOs;
 using Backend.Exceptions;
@@ -12,8 +14,10 @@ public class AssignmentService
 
     public AssignmentService(AppDbContext context) => _context = context;
 
-    public async Task<AssignmentDto> Create(Guid groupId, Guid requesterId, CreateAssignmentDto dto)
+    public async Task<AssignmentDto> Create(Guid groupId, ClaimsPrincipal principal, CreateAssignmentDto dto)
     {
+        var requesterId = principal.GetUserId();
+
         var group = await _context.Groups
             .AsNoTracking()
             .FirstOrDefaultAsync(g => g.Id == groupId)
@@ -58,8 +62,10 @@ public class AssignmentService
         };
     }
 
-    public async Task<List<AssignmentDto>> GetAllForGroup(Guid groupId, Guid requesterId) // pozwala pobrać wszystkie zadania grupy
+    public async Task<List<AssignmentDto>> GetAllForGroup(Guid groupId, ClaimsPrincipal principal) // pozwala pobrać wszystkie zadania grupy
     {
+        var requesterId = principal.GetUserId();
+
         // tylko członkowie grupy (uczniowie i właściciel) widzą jej zadania
         var isMember = await _context.Groups
             .AnyAsync(g => g.Id == groupId && g.Users.Any(u => u.Id == requesterId));
@@ -85,8 +91,10 @@ public class AssignmentService
             .ToListAsync();
     }
 
-    public async Task<AssignmentDto> GetById(Guid assignmentId, Guid requesterId) // pozwala pobrać dowolne zadanie (np. przez admina)
+    public async Task<AssignmentDto> GetById(Guid assignmentId, ClaimsPrincipal principal) // pozwala pobrać dowolne zadanie (np. przez admina)
     {
+        var requesterId = principal.GetUserId();
+
         return await _context.Assignments
             .AsNoTracking()
             .Where(a => a.Id == assignmentId && a.Group.Users.Any(u => u.Id == requesterId))
@@ -105,11 +113,11 @@ public class AssignmentService
             ?? throw new KeyNotFoundException("Assignment not found");
     }
 
-    public async Task<AssignmentProgressDto> GetProgress(Guid assignmentId, Guid requesterId)
-        => (await LoadProgress(assignmentId, requesterId, wholeGroup: false)).Single();
+    public async Task<AssignmentProgressDto> GetProgress(Guid assignmentId, ClaimsPrincipal principal)
+        => (await LoadProgress(assignmentId, principal.GetUserId(), wholeGroup: false)).Single();
 
-    public Task<List<AssignmentProgressDto>> GetResults(Guid assignmentId, Guid requesterId)
-        => LoadProgress(assignmentId, requesterId, wholeGroup: true);
+    public Task<List<AssignmentProgressDto>> GetResults(Guid assignmentId, ClaimsPrincipal principal)
+        => LoadProgress(assignmentId, principal.GetUserId(), wholeGroup: true);
 
     private async Task<List<AssignmentProgressDto>> LoadProgress(
         Guid assignmentId, Guid requesterId, bool wholeGroup)
@@ -166,8 +174,10 @@ public class AssignmentService
             firstSolves.Count(date => date > dueDate), completedAt, completedAt == null && now > dueDate);
     }
 
-    public async Task<AssignmentDto> Update(Guid assignmentId, Guid requesterId, UpdateAssignmentDto dto)
+    public async Task<AssignmentDto> Update(Guid assignmentId, ClaimsPrincipal principal, UpdateAssignmentDto dto)
     {
+        var requesterId = principal.GetUserId();
+
         var assignment = await _context.Assignments
             .Include(a => a.Group)
             .Include(a => a.ProblemSet)
@@ -198,8 +208,10 @@ public class AssignmentService
         };
     }
 
-    public async Task Delete(Guid assignmentId, Guid requesterId)
+    public async Task Delete(Guid assignmentId, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var assignment = await _context.Assignments
             .Include(a => a.Group)
             .FirstOrDefaultAsync(a => a.Id == assignmentId)

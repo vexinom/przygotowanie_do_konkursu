@@ -1,3 +1,5 @@
+using Backend.Extensions;
+using System.Security.Claims;
 using Backend.Models;
 using Backend.DTOs;
 using Microsoft.EntityFrameworkCore;
@@ -15,8 +17,10 @@ public class ProblemService : IProblemService
         _context = context;
     }
 
-    public async Task<IEnumerable<ProblemSummaryDto>> GetAll(Guid userId, ProblemFilterDto filters)
+    public async Task<IEnumerable<ProblemSummaryDto>> GetAll(ClaimsPrincipal principal, ProblemFilterDto filters)
     {
+        var userId = principal.GetUserId();
+
         var query = _context.Problems
             .Where(p => !p.IsDeleted &&
                 (p.OwnerId == null || p.OwnerId == userId));
@@ -66,10 +70,13 @@ public class ProblemService : IProblemService
             .ToListAsync();
     }
 
-    public async Task<ProblemDto?> GetById(Guid id)
+    public async Task<ProblemDto?> GetById(Guid id, ClaimsPrincipal principal)
     {
+        var userId = principal.GetUserId();
+        var isAdmin = principal.IsInRole(Roles.Admin);
+
         return await _context.Problems
-            .Where(p => p.Id == id && !p.IsDeleted )
+            .Where(p => p.Id == id && !p.IsDeleted && (isAdmin || p.OwnerId == userId))
             .Select(p => new ProblemDto
             {
                 Id = p.Id,
@@ -91,8 +98,10 @@ public class ProblemService : IProblemService
             ?? throw new KeyNotFoundException("Problem not found.");   
     }
 
-    public async Task<ProblemDto> Create(Guid ownerId, CreateProblemDto dto)
+    public async Task<ProblemDto> Create(ClaimsPrincipal principal, CreateProblemDto dto)
     {
+        var ownerId = principal.GetUserId();
+
         //sprawdzenie ilości dodanych odpowiedzi jest w Dto (a przyjanmniej powinno...)
         //przynajmniej jedna musi być poprawna
         if (dto.Answers.Any(a => a.IsCorrect) == false)
@@ -141,8 +150,11 @@ public class ProblemService : IProblemService
     }
 
 
-    public async Task<ProblemDto> Update(Guid id, UpdateProblemDto dto, Guid userId, bool isAdmin)
+    public async Task<ProblemDto> Update(Guid id, UpdateProblemDto dto, ClaimsPrincipal principal)
     {
+        var userId = principal.GetUserId();
+        var isAdmin = principal.IsInRole(Roles.Admin);
+
         var problem = await _context.Problems
             .Include(p => p.Answers)
             .Include(p => p.ProblemSets)
@@ -236,8 +248,10 @@ public class ProblemService : IProblemService
     }
 
 
-    public async Task Delete(Guid id, Guid userId)
+    public async Task Delete(Guid id, ClaimsPrincipal principal)
     {
+        var userId = principal.GetUserId();
+
         var problem = await _context.Problems
             .Include(p => p.Answers)
             .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted && p.OwnerId == userId);

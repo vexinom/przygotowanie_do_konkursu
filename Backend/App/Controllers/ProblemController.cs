@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Backend.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
-using Backend.Extensions;
-using Backend.Models;
 
 namespace Backend.Controllers;
 
@@ -18,22 +16,21 @@ public class ProblemController : ControllerBase
         _service = service;
     }
 
-    private Guid CurrentUserId => User.GetUserId();
-
     [HttpGet]
     [Authorize]
     public async Task<ActionResult<IEnumerable<ProblemSummaryDto>>> GetAll([FromQuery] ProblemFilterDto filters)
-        => Ok(await _service.GetAll(CurrentUserId, filters));
+        => Ok(await _service.GetAll(User, filters));
 
     [HttpGet("{id}")]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult<ProblemDto>> GetById(Guid id)
-        => Ok(await _service.GetById(id));
+        => Ok(await _service.GetById(id, User));
 
     [HttpPost]
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult<ProblemDto>> Create(CreateProblemDto dto)
     {
-        var problem = await _service.Create(CurrentUserId, dto);
+        var problem = await _service.Create(User, dto);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -45,13 +42,13 @@ public class ProblemController : ControllerBase
     [HttpPut("{id}")]
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult<ProblemDto>> Update(Guid id, UpdateProblemDto dto)
-        => Ok(await _service.Update(id, dto, CurrentUserId, User.IsInRole(Roles.Admin)));
+        => Ok(await _service.Update(id, dto, User));
 
     [HttpDelete("{id}")]
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult> Delete(Guid id)
     {
-        await _service.Delete(id, CurrentUserId);
+        await _service.Delete(id, User);
         return NoContent();
     }
 }

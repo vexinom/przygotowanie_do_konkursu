@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Backend.DTOs;
 using Backend.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -20,14 +19,8 @@ public class UserController : ControllerBase
     public async Task<IActionResult> RequestRole(
         [FromBody] RequestRoleDto request)
     {
-        var userIdString =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!Guid.TryParse(userIdString, out var userId))
-            return Unauthorized();
-
         var result = await _userService.RequestRoleAsync(
-            userId,
+            User,
             request.RequestedRole);
 
         if (!result)
@@ -47,13 +40,7 @@ public class UserController : ControllerBase
     [HttpDelete("remove-account")]
     public async Task<IActionResult> RemoveAccount()
     {
-        var userIdString =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!Guid.TryParse(userIdString, out var userId))
-            return Unauthorized();
-
-        var result = await _userService.RemoveAccountAsync(userId);
+        var result = await _userService.RemoveAccountAsync(User);
 
         if (!result.Succeeded)
         {
@@ -118,14 +105,8 @@ public class UserController : ControllerBase
     [HttpDelete("users/{userId:guid}")]
     public async Task<IActionResult> DeleteUser(Guid userId)
     {
-        var currentAdminIdString =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!Guid.TryParse(currentAdminIdString, out var currentAdminId))
-            return Unauthorized();
-
         var result = await _userService.DeleteUserAsync(
-            userId, currentAdminId);
+            userId, User);
 
         if (!result.Succeeded)
         {

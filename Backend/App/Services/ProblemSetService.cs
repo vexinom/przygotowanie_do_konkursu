@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Backend.Extensions;
 using Backend.DTOs;
 using Backend.Models;
 using Microsoft.EntityFrameworkCore;
@@ -19,8 +21,10 @@ public class ProblemSetService
         _problemService = problemService;
     }
     
-    public async Task<List<ProblemSetDto>> GetAll(Guid userId, ProblemSetFilterDto filters)
+    public async Task<List<ProblemSetDto>> GetAll(ClaimsPrincipal principal, ProblemSetFilterDto filters)
     {
+        var userId = principal.GetUserId();
+
         if (filters.OwnedByMe == true && filters.PublicOnly == true)
             throw new ValidationException("Nie można jednocześnie włączyć filtrów OwnedByMe i PublicOnly.");
 
@@ -49,8 +53,10 @@ public class ProblemSetService
         return problemSets.Select(MapToDto).ToList();
     }
 
-       public async Task<ProblemSetDto> GetById(Guid id, Guid userId)
+    public async Task<ProblemSetDto> GetById(Guid id, ClaimsPrincipal principal)
     {
+        var userId = principal.GetUserId();
+
         var problemSet = await _context.ProblemSets
             .Where(ps => !ps.IsDeleted &&
                 (ps.OwnerId == null || ps.OwnerId == userId))
@@ -64,8 +70,10 @@ public class ProblemSetService
         return MapToDto(problemSet);
     }
 
-    public async Task<ProblemSetDto> Create(Guid ownerId, CreateProblemSetDto dto)
+    public async Task<ProblemSetDto> Create(ClaimsPrincipal principal, CreateProblemSetDto dto)
     {
+        var ownerId = principal.GetUserId();
+
         var availableProblems = await _problemService.GetAvaliable(ownerId);
 
         var availableIds = availableProblems
@@ -97,8 +105,10 @@ public class ProblemSetService
         return MapToDto(problemSet);
     }
 
-    public async Task<ProblemSetDto> Update(Guid id, Guid requesterId, UpdateProblemSetDto dto)
+    public async Task<ProblemSetDto> Update(Guid id, ClaimsPrincipal principal, UpdateProblemSetDto dto)
     {
+        var requesterId = principal.GetUserId();
+
         var problemSet = await _context.ProblemSets
             .Include(ps => ps.Problems)
             .FirstOrDefaultAsync(ps =>
@@ -137,8 +147,10 @@ public class ProblemSetService
         return MapToDto(problemSet);
     }
 
-    public async Task Delete(Guid id, Guid requesterId)
+    public async Task Delete(Guid id, ClaimsPrincipal principal)
     {
+        var requesterId = principal.GetUserId();
+
         var problemSet = await _context.ProblemSets
             .FirstOrDefaultAsync(ps =>
                 ps.Id == id &&
