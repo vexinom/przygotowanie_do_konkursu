@@ -105,6 +105,67 @@ public class AssignmentService
             ?? throw new KeyNotFoundException("Assignment not found");
     }
 
+    public async Task<AssignmentProgressDto> GetProgress(Guid assignmentId, Guid requesterId)
+        => (await LoadProgress(assignmentId, requesterId, wholeGroup: false)).Single();
+
+    public Task<List<AssignmentProgressDto>> GetResults(Guid assignmentId, Guid requesterId)
+        => LoadProgress(assignmentId, requesterId, wholeGroup: true);
+
+    private async Task<List<AssignmentProgressDto>> LoadProgress(
+        Guid assignmentId, Guid requesterId, bool wholeGroup)
+    {
+        var assignment = await _context.Assignments
+            .Where(a => a.Id == assignmentId && !a.ProblemSet.IsDeleted &&
+                a.Group.Users.Any(u => u.Id == requesterId))
+            .Select(a => new
+            {
+                a.GroupId, a.Group.OwnerId, a.DueDate,
+                ProblemIds = a.ProblemSet.Problems.Where(p => !p.IsDeleted).Select(p => p.Id).ToList()
+            })
+            .SingleOrDefaultAsync()
+            ?? throw new KeyNotFoundException("Assignment not found");
+
+        if (wholeGroup && assignment.OwnerId != requesterId)
+            throw new ForbiddenAccessException("Only the group owner can view results");
+
+        var members = _context.Users.Where(u => u.Groups.Any(g => g.Id == assignment.GroupId));
+        if (wholeGroup)
+        {
+            var studentIds = from ur in _context.UserRoles
+                             join role in _context.Roles on ur.RoleId equals role.Id
+                             where role.Name == Roles.Student
+                             select ur.UserId;
+            members = members.Where(u => u.Id != assignment.OwnerId && studentIds.Contains(u.Id));
+        }
+        else
+            members = members.Where(u => u.Id == requesterId);
+
+        var users = await members.OrderBy(u => u.UserName)
+            .Select(u => new { u.Id, u.UserName }).ToListAsync();
+        if (!wholeGroup && users.Count == 0)
+            throw new KeyNotFoundException("Assignment not found");
+
+        var userIds = users.Select(u => u.Id).ToArray();
+        var solves = await _context.History
+            .Where(h => userIds.Contains(h.UserId) && assignment.ProblemIds.Contains(h.ProblemId)
+                && h.FirstSolvedAt != null)
+            .Select(h => new { h.UserId, SolvedAt = h.FirstSolvedAt!.Value })
+            .ToListAsync();
+        var byUser = solves.ToLookup(h => h.UserId, h => h.SolvedAt);
+        var now = DateTime.UtcNow;
+        return users.Select(u => CalculateProgress(u.Id, u.UserName!, assignment.ProblemIds.Count,
+            byUser[u.Id].ToArray(), assignment.DueDate, now)).ToList();
+    }
+
+    internal static AssignmentProgressDto CalculateProgress(Guid userId, string userName,
+        int total, DateTime[] firstSolves, DateTime dueDate, DateTime now)
+    {
+        // Każda para użytkownik–zadanie ma jeden wpis, również dla rozwiązań sprzed zadania pracy.
+        DateTime? completedAt = total > 0 && firstSolves.Length == total ? firstSolves.Max() : null;
+        return new AssignmentProgressDto(userId, userName, total, firstSolves.Length,
+            firstSolves.Count(date => date > dueDate), completedAt, completedAt == null && now > dueDate);
+    }
+
     public async Task<AssignmentDto> Update(Guid assignmentId, Guid requesterId, UpdateAssignmentDto dto)
     {
         var assignment = await _context.Assignments

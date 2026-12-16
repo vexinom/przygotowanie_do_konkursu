@@ -56,3 +56,17 @@ public class AssignmentDto
     public DateTime CreatedAt { get; set; }
     public DateTime DueDate { get; set; }
 }
+
+public record AssignmentProgressDto(
+    Guid UserId,
+    string UserName,
+    int TotalProblems,
+    int SolvedProblems,
+    int SolvedLate,
+    DateTime? CompletedAt,
+    bool IsOverdue)
+{
+    public int SolvedOnTime => SolvedProblems - SolvedLate;
+    public bool IsCompleted => CompletedAt.HasValue;
+    public bool CompletedLate => IsCompleted && SolvedLate > 0;
+}

@@ -36,6 +36,15 @@ public class AssignmentsController : ControllerBase
     public async Task<ActionResult<AssignmentDto>> Get(Guid assignmentId)
         => await _assignmentService.GetById(assignmentId, CurrentUserId);
 
+    [HttpGet("assignments/{assignmentId:guid}/progress")]
+    public async Task<ActionResult<AssignmentProgressDto>> GetProgress(Guid assignmentId)
+        => await _assignmentService.GetProgress(assignmentId, CurrentUserId);
+
+    [HttpGet("assignments/{assignmentId:guid}/results")]
+    [Authorize(Roles = "Teacher,Admin")]
+    public async Task<ActionResult<List<AssignmentProgressDto>>> GetResults(Guid assignmentId)
+        => await _assignmentService.GetResults(assignmentId, CurrentUserId);
+
     [HttpPut("assignments/{assignmentId:guid}")]
     public async Task<ActionResult<AssignmentDto>> Update(Guid assignmentId, UpdateAssignmentDto dto)
         => await _assignmentService.Update(assignmentId, CurrentUserId, dto);

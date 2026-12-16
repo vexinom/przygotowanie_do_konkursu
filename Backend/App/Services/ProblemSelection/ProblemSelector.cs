@@ -11,8 +11,7 @@ public class RandomProblemSelector : IProblemSelector
 
     public async Task<Guid?> SelectNextProblemId(Guid userId)
     {
-        return await _context.Problems
-            .Where(p => !p.IsDeleted)
+        return await _context.SolvableProblems(userId)
             .OrderBy(p => EF.Functions.Random())
             .Select(p => (Guid?)p.Id)
             .FirstOrDefaultAsync();
