@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import MessageCard from "../components/MessageCard";
 import { useAuth } from "../hooks/useAuth";
 import type { User } from "../types/User";
+import { config } from "../config";
 
 interface LocationState {
     from?: string;
@@ -37,7 +38,7 @@ export default function ConfirmEmailPage() {
         async function confirmEmail() {
             try {
                 const response = await fetch(
-                    "https://localhost:7147/api/Auth/confirm-email",
+                    `${config.API_URL}/Auth/confirm-email`,
                     {
                         method: "POST",
                         headers: {

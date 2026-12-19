@@ -1,7 +1,6 @@
 services:
   db:
     image: postgres:17
-    container_name: konkursy-postgres
     restart: unless-stopped
 
     environment:
@@ -20,6 +19,32 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  backend:
+    build:
+      context: ./Backend/App
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      OpenApi__Enabled: "true"
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Frontend__BaseUrl: "${FRONTEND_BASE_URL:-http://localhost:8080}"
+      Email__Password: "${EMAIL_PASSWORD:-}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
